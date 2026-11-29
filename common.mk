@@ -329,6 +329,10 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     XiaomiParts
 
+# Radio init compatibility
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/rootdir/etc/init.xiaomi.radio-compat.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.xiaomi.radio-compat.rc
+
 # eUICC
 PRODUCT_PACKAGES += \
     XiaomiEsimSwitcher

@@ -1,0 +1,14 @@
+# Copyright (C) 2026 The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+
+# This legacy property is platform-owned. Handle it in the platform init
+# context instead of granting vendor_init access to the entire radio_prop type.
+on property:persist.radio.restart_rild=1
+    stop vendor.qcrild
+    start vendor.qcrild
+
+on property:persist.radio.restart_rild=2
+    stop vendor.qcrild
+    stop vendor.qcrild2
+    start vendor.qcrild
+    start vendor.qcrild2

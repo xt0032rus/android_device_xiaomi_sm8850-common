@@ -78,6 +78,21 @@ lib_fixups: lib_fixups_user_type = {
 }
 
 blob_fixups: blob_fixups_user_type = {
+    'vendor/etc/init/qcrilNrd.rc': blob_fixup()
+        .regex_replace(
+            r'(?ms)^# MIUI ADD: Telephony_CallEnhance\n.*?^# END Telephony_CallEnhance\n?',
+            ''),
+    (
+        'vendor/lib64/libdolbyclstc.so',
+        'vendor/lib64/libdolbyottcameracontrol.so',
+        'vendor/lib64/libdolbydecoderprocessor.so',
+    ): blob_fixup()
+        .binary_regex_replace(
+            rb'/sdcard/Movies/dolby_vision\.cfg',
+            b'/vendor/etc/dv/dolby_vision.cfg')
+        .binary_regex_replace(
+            rb'/sdcard/Movies/anchorsat\.bin',
+            b'/vendor/etc/dv/anchorsat.bin'),
     'vendor/etc/init/vendor.qti.diag_userdebug.rc': blob_fixup()
         .regex_replace(
             r'(?m)^[ \t]*(?:chown system system|chmod 664) /sys/bus/coresight/devices/modem_diag[ \t]*\n',

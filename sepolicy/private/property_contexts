@@ -17,3 +17,8 @@ audio.spatializer.dump.switch u:object_r:audio_config_prop:s0 exact int
 # The dynamic sensor HAL reads these when it allocates its handle range.
 sensor.dynamic_sensor_hal.handle_base u:object_r:sensors_hal_prop:s0 exact int
 sensor.dynamic_sensor_hal.handle_count u:object_r:sensors_hal_prop:s0 exact int
+
+# Legacy vendor HAL configuration, read without access to generic property areas.
+persist.sensor.sardisable u:object_r:exported_system_prop:s0 exact bool
+ro.miui.device.type u:object_r:exported_system_prop:s0 exact string
+sys.displayfeature_hidl u:object_r:exported_system_prop:s0 exact bool
