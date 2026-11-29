@@ -1,0 +1,2 @@
+# SystemUI queries the webcam capability for its USB controls.
+get_prop(platform_app, usb_uvc_enabled_prop)

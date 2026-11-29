@@ -1,6 +1,13 @@
 # Read-only HyperOS settings queried by the vendor radio and audio HALs.
 ro.miui.ui.version.code u:object_r:exported_system_prop:s0 exact int
 ro.miui.customized.region u:object_r:exported_system_prop:s0 exact string
+ro.miui.cust_variant u:object_r:exported_system_prop:s0 exact string
+ro.product.mod_device u:object_r:exported_system_prop:s0 exact string
+ro.carrier.name u:object_r:exported_system_prop:s0 exact string
+ro.cust.test u:object_r:exported_system_prop:s0 exact string
+ro.mi.os.version.incremental u:object_r:exported_system_prop:s0 exact string
+ro.tiantong u:object_r:exported_system_prop:s0 exact string
+ro.bdsms u:object_r:exported_system_prop:s0 exact string
 ro.miui.support_submix_multichannel u:object_r:exported_system_prop:s0 exact bool
 
 # Debug configuration read as integers by the two vendor audio effects.
