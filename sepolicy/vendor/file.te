@@ -73,3 +73,5 @@ type vendor_v4a_audio_data_file, file_type, data_file_type, mlstrustedobject;
 
 # Wlan
 type vendor_mac_vendor_data_file, data_file_type, file_type, mlstrustedobject;
+type vendor_sysfs_remoteproc_coredump, fs_type, sysfs_type;
+type vendor_sysfs_discard_max_bytes, fs_type, sysfs_type;

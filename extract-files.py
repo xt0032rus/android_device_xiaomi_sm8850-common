@@ -78,6 +78,10 @@ lib_fixups: lib_fixups_user_type = {
 }
 
 blob_fixups: blob_fixups_user_type = {
+    'vendor/etc/init/vendor.qti.diag_userdebug.rc': blob_fixup()
+        .regex_replace(
+            r'(?m)^[ \t]*(?:chown system system|chmod 664) /sys/bus/coresight/devices/modem_diag[ \t]*\n',
+            ''),
     'vendor/bin/wfdhdcphalservice': blob_fixup()
         .add_needed('libwfdhdcp_persist.so'),
     'vendor/etc/init/vppservice.rc': blob_fixup()

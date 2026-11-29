@@ -1,0 +1,2 @@
+# Configure only the remoteproc coredump attributes used by ssr_setup.
+allow vendor_ssr_setup vendor_sysfs_remoteproc_coredump:file { getattr open write };

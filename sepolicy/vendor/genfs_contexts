@@ -111,3 +111,13 @@ genfscon sysfs /devices/platform/soc/soc:mi_t2_jtag/wakeup u:object_r:sysfs_wake
 genfscon sysfs /devices/platform/soc/soc:qcom,dsi-display-primary/wakeup u:object_r:sysfs_wakeup:s0
 genfscon proc /mitee_log u:object_r:proc_mitee_log:s0
 genfscon proc /mitee_log_key u:object_r:proc_mitee_log:s0
+
+# Remoteproc dump controls, not general sysfs write access.
+genfscon sysfs /devices/platform/soc/188101c.remoteproc-spss/remoteproc/remoteproc0/coredump u:object_r:vendor_sysfs_remoteproc_coredump:s0
+genfscon sysfs /devices/platform/soc/a3380000.remoteproc-soccp/remoteproc/remoteproc1/coredump u:object_r:vendor_sysfs_remoteproc_coredump:s0
+genfscon sysfs /devices/platform/soc/3000000.remoteproc-adsp/remoteproc/remoteproc2/coredump u:object_r:vendor_sysfs_remoteproc_coredump:s0
+genfscon sysfs /devices/platform/soc/4080000.remoteproc-mss/remoteproc/remoteproc3/coredump u:object_r:vendor_sysfs_remoteproc_coredump:s0
+genfscon sysfs /devices/platform/soc/32300000.remoteproc-cdsp/remoteproc/remoteproc4/coredump u:object_r:vendor_sysfs_remoteproc_coredump:s0
+
+# UFS discard limit configured by init.qcom.rc.
+genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:0/block/sda/queue/discard_max_bytes u:object_r:vendor_sysfs_discard_max_bytes:s0
