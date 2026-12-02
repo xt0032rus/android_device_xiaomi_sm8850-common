@@ -28,4 +28,14 @@
     <string name="bass_bands_message">Сила %1$d%%, плотность %2$d%%, %3$s</string>
 
     <!-- Per-output-device profiles (EarpieceEQ v0.21 route system) -->
+
+    <!-- eSIM slot selection -->
+    <string name="esim_settings_title">eSIM</string>
+    <string name="esim_settings_summary">Выбор eSIM или физической SIM во втором слоте</string>
+    <string name="esim_enable_title">Использовать eSIM</string>
+    <string name="esim_enable_summary">Во втором слоте используется eSIM вместо физической SIM-карты</string>
+    <string name="esim_unavailable_summary">Переключаемый слот eSIM сейчас недоступен</string>
+    <string name="esim_in_use_title">eSIM используется</string>
+    <string name="esim_in_use_message">Отключите профиль eSIM в настройках SIM перед переходом на физическую SIM-карту</string>
+    <string name="esim_switch_failed">Не удалось переключить второй слот SIM</string>
 </resources>
