@@ -245,8 +245,6 @@ ro.vendor.touchfeature.type            u:object_r:vendor_touchfeature_prop:s0
 vendor.panel.                          u:object_r:vendor_panel_info_prop:s0
 vendor.touchfeature.                   u:object_r:vendor_touchfeature_prop:s0
 
-# Bluetooth
-persist.vendor.bt.a2dp_offload_cap u:object_r:vendor_bt_a2dp_offload_prop:s0
 
 # mi_thermald sets this after boot
 vendor.sys.thermal.bcl.boot_completed u:object_r:vendor_thermal_normal_prop:s0

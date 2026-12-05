@@ -6,6 +6,3 @@ allow hal_mfidoca_default vendor_dmabuf_qseecom_heap_device:chr_file rw_file_per
 
 # qti_display_boot sets vendor.display.enable_brightness_drm_prop
 set_prop(qti_display_boot, vendor_displayfeature_prop)
-
-# vendor_init sets persist.vendor.bt.a2dp_offload_cap from vendor.prop
-set_prop(vendor_init, vendor_bt_a2dp_offload_prop)
