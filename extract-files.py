@@ -156,6 +156,8 @@ blob_fixups: blob_fixups_user_type = {
     ): blob_fixup()
         .add_needed('libaudioutils_shim.so')
         .add_needed('libbluetooth_audio_session_aidl_shim.so'),
+    'vendor/etc/vintf/manifest/c2_manifest_vendor.xml': blob_fixup()
+        .regex_replace(r'(\s*)(<name>android\.hardware\.media\.c2</name>)(?:\s*<version>\d+</version>)?', r'\1\2\1<version>2</version>'),
     'system_ext/lib64/libwfdmmsrc_system.so': blob_fixup()
         .replace_needed('libaudioclient.so', 'libaudiobase.so'),
     'system_ext/lib64/libwfdservice.so': blob_fixup()
