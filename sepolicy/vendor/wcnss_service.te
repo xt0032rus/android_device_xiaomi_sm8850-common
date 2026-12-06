@@ -10,3 +10,7 @@ allow vendor_wcnss_service vendor_data_file:dir { w_dir_perms getattr read setat
 allow vendor_wcnss_service vendor_data_file:file { w_file_perms create getattr read rename setattr unlink };
 allow vendor_wcnss_service vendor_mac_vendor_data_file:dir { rw_dir_perms setattr };
 allow vendor_wcnss_service vendor_mac_vendor_data_file:file { create getattr open read setattr write };
+
+# nv_mac reads the stock Bluetooth NV address before exporting the MAC.
+allow vendor_wcnss_service vendor_persist_bluetooth_file:dir search;
+allow vendor_wcnss_service vendor_persist_bluetooth_file:file r_file_perms;
