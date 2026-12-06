@@ -22,3 +22,7 @@ sensor.dynamic_sensor_hal.handle_count u:object_r:sensors_hal_prop:s0 exact int
 persist.sensor.sardisable u:object_r:exported_system_prop:s0 exact bool
 ro.miui.device.type u:object_r:exported_system_prop:s0 exact string
 sys.displayfeature_hidl u:object_r:exported_system_prop:s0 exact bool
+
+# Xiaomi UIM user-agent metadata, identified from property_get/AVC tracing.
+ro.fota.oem u:object_r:exported_system_prop:s0 exact string
+ro.product.marketname u:object_r:build_prop:s0 exact string
