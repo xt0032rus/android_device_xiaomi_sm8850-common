@@ -150,19 +150,19 @@ blob_fixups: blob_fixups_user_type = {
         'vendor/bin/hw/vendor.qti.media.c2@1.0-service',
         'vendor/bin/hw/vendor.qti.media.c2audio@1.0-service',
     ): blob_fixup()
-        .replace_needed('android.hardware.media.c2-V1-ndk.so', 'android.hardware.media.c2-V2-ndk.so'),
+        .replace_needed('android.hardware.media.c2-V2-ndk.so', 'android.hardware.media.c2-V1-ndk.so'),
     (
         'vendor/lib64/libaudioserviceexampleimpl.so',
     ): blob_fixup()
         .add_needed('libaudioutils_shim.so')
         .add_needed('libbluetooth_audio_session_aidl_shim.so'),
     'vendor/etc/vintf/manifest/c2_manifest_vendor.xml': blob_fixup()
-        .regex_replace(r'(\s*)(<name>android\.hardware\.media\.c2</name>)(?:\s*<version>\d+</version>)?', r'\1\2\1<version>2</version>'),
+        .regex_replace(r'(\s*)(<name>android\.hardware\.media\.c2</name>)(?:\s*<version>\d+</version>)?', r'\1\2\1<version>1</version>'),
     'system_ext/lib64/libwfdmmsrc_system.so': blob_fixup()
-        .replace_needed('libaudioclient.so', 'libaudiobase.so'),
+        .replace_needed('libaudiobase.so', 'libaudioclient.so'),
     'system_ext/lib64/libwfdservice.so': blob_fixup()
-        .add_needed('libaudiobase.so')
-        .replace_needed('android.media.audio.common.types-V4-cpp.so', 'android.media.audio.common.types-V5-cpp.so'),
+        .remove_needed('libaudiobase.so')
+        .replace_needed('android.media.audio.common.types-V5-cpp.so', 'android.media.audio.common.types-V4-cpp.so'),
 }  # fmt: skip
 
 module = ExtractUtilsModule(
