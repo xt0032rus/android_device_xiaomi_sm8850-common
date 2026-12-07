@@ -159,7 +159,13 @@ blob_fixups: blob_fixups_user_type = {
     'vendor/etc/vintf/manifest/c2_manifest_vendor.xml': blob_fixup()
         .regex_replace(r'(\s*)(<name>android\.hardware\.media\.c2</name>)(?:\s*<version>\d+</version>)?', r'\1\2\1<version>1</version>'),
     'system_ext/lib64/libwfdmmsrc_system.so': blob_fixup()
+        .add_needed('libwfd_compat.so')
         .replace_needed('libaudiobase.so', 'libaudioclient.so'),
+    'system_ext/lib64/libwfdconfigutils.so': blob_fixup()
+        .add_needed('libwfd_compat.so'),
+    'system_ext/lib64/libwfdnative.so': blob_fixup()
+        .add_needed('libwfd_compat.so')
+        .clear_symbol_version('_ZN7android7BBinder21setTransactionCodeMapEPKNS_19TransactionCodeDataE'),
     'system_ext/lib64/libwfdservice.so': blob_fixup()
         .remove_needed('libaudiobase.so')
         .replace_needed('android.media.audio.common.types-V5-cpp.so', 'android.media.audio.common.types-V4-cpp.so'),

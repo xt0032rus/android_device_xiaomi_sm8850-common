@@ -1,6 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
 cc_library_shared {
+    name: "libwfd_compat",
+    system_ext_specific: true,
+    compile_multilib: "64",
+    srcs: ["wfd_compat.cpp"],
+    shared_libs: ["libgui", "libutils"],
+    cflags: ["-Wall", "-Wextra", "-Werror"],
+}
+
+cc_library_shared {
     name: "libwfdhdcp_persist",
     vendor: true,
     compile_multilib: "64",
