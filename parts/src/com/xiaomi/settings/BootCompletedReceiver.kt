@@ -6,6 +6,10 @@
 package com.xiaomi.settings
 
 import android.content.BroadcastReceiver
+import android.content.ComponentName
+import android.content.pm.PackageManager
+import com.xiaomi.settings.esim.EsimSettingsActivity
+import com.xiaomi.settings.esim.EsimSlotController
 import android.content.Context
 import android.content.Intent
 import android.util.Log
@@ -22,6 +26,17 @@ class BootCompletedReceiver : BroadcastReceiver() {
     }
 
     private fun onBootCompleted(context: Context) {
+        val pm = context.packageManager
+        val supported = pm.hasSystemFeature(PackageManager.FEATURE_TELEPHONY_EUICC) &&
+            (context.resources
+                .getIntArray(com.android.internal.R.array.non_removable_euicc_slots)
+                .isNotEmpty() || EsimSlotController(context).getSwitchableSlot() >= 0)
+        val component = ComponentName(context, EsimSettingsActivity::class.java)
+        val state = if (supported) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+            else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+        if (pm.getComponentEnabledSetting(component) != state) {
+            pm.setComponentEnabledSetting(component, state, PackageManager.DONT_KILL_APP)
+        }
     }
 
     private fun onLockedBootCompleted(context: Context) {
