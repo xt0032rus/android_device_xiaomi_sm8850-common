@@ -129,6 +129,9 @@
 /vendor/bin/slad u:object_r:slad_exec:s0
 /vendor/bin/hw/vendor\.qti\.sla\.service\@2\.0-service u:object_r:hal_slaaidlservice_default_exec:s0
 
+# NXP Weaver
+/vendor/bin/hw/android\.hardware\.weaver2-service\.nxp u:object_r:vendor_hal_weaver_default_exec:s0
+
 # Thermal
 /(vendor|system/vendor)/bin/mi_thermald u:object_r:mi_thermald_exec:s0
 /data/vendor/thermal(/.*)? u:object_r:thermal_data_file:s0
