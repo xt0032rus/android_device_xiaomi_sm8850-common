@@ -14,6 +14,7 @@
 
     <!-- MiSound settings (sub-page) -->
     <string name="misound_title">MiSound</string>
+    <string name="misound_dolby_integration_summary">Использует Bose Balanced. Эффектами Dolby управляет LunarisDolby.</string>
     <string name="misound_enabled_title">Включить MiSound</string>
     <string name="misound_enabled_summary">Выводит басы на задний динамик для объёмного звука 2.1</string>
     <string name="misound_mode_title">Режим</string>

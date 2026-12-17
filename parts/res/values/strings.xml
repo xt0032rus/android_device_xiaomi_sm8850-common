@@ -14,6 +14,7 @@
 
     <!-- MiSound settings (sub-page) -->
     <string name="misound_title">MiSound</string>
+    <string name="misound_dolby_integration_summary">Uses Bose Balanced. LunarisDolby controls Dolby effects.</string>
     <string name="misound_enabled_title">Enable MiSound</string>
     <string name="misound_enabled_summary">Route bass to the back speaker for 2.1 surround output</string>
     <string name="misound_mode_title">Mode</string>
