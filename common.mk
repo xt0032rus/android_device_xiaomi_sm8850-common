@@ -390,9 +390,19 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.telephony.mbms.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.telephony.mbms.xml \
     frameworks/native/data/etc/android.software.sip.voip.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.sip.voip.xml
 
+ifeq ($(TARGET_USES_NOVATEK_VISDISPLAY),true)
+PRODUCT_PACKAGES += \
+    vendor.novatek.hardware.visdisplaysrv-service \
+    vendor.novatek.hardware.visdisplaysrv-V1-ndk \
+    vendor.qti.hardware.display.config-V12-ndk.vendor \
+    d2_qservice_ctl \
+    VisDisplay
+endif
+
 # Thermal
 PRODUCT_PACKAGES += \
-    android.hardware.thermal-service.qti
+    android.hardware.thermal-service.qti \
+    ThermalScene
 
 # Touchfeature
 $(call soong_config_set,xiaomi,disable_touchfeature_aidl,true)

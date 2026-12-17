@@ -265,3 +265,6 @@ ro.vendor.debug.miface.      u:object_r:vendor_miface_debug_prop:s0
 ro.vendor.miface.            u:object_r:vendor_miface_prop:s0
 vendor.debug.miface.         u:object_r:vendor_miface_debug_prop:s0
 vendor.miface.               u:object_r:vendor_miface_prop:s0
+
+# VisDisplay (Novatek D2)
+vendor.novatek.dualdpu.ack             u:object_r:vendor_novatek_dualdpu_ack_prop:s0 exact string

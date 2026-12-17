@@ -207,3 +207,6 @@
 # MiFace
 /(odm|vendor/odm)/bin/hw/mifaced u:object_r:hal_miface_default_exec:s0
 /data/vendor/face(/.*)?         u:object_r:face_vendor_data_file:s0
+/dev/vis_display_spidev u:object_r:vis_display_device:s0
+/(odm|vendor/odm)/bin/d2_qservice_ctl u:object_r:d2_qservice_ctl_exec:s0
+/(odm|vendor/odm)/bin/hw/vendor\.novatek\.hardware\.visdisplaysrv-service u:object_r:hal_visdisplaysrv_default_exec:s0

@@ -5,6 +5,11 @@
 (typeattribute new_objects)
 (typeattributeset new_objects
   ( new_objects
+    novavis_app
+    novatek_dualdpu_prop
+    hal_visdisplaysrv_default
+    hal_visdisplaysrv_default_exec
+    hal_visdisplaysrv_service
     hal_touchfeature_xiaomi_default
     hal_touchfeature_xiaomi_default_exec
     hal_touchfeature_xiaomi_service))
