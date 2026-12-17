@@ -343,8 +343,10 @@ PRODUCT_ODM_PROPERTIES += \
     ro.vendor.audio.clean_speaker=true
 endif
 
-# Parts
-PRODUCT_PACKAGES += XiaomiParts
+# MiSound and Parts
+PRODUCT_PACKAGES += \
+    XiaomiMiSound \
+    XiaomiParts
 
 # Radio init compatibility
 PRODUCT_COPY_FILES += \
