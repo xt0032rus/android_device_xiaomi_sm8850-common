@@ -15,9 +15,6 @@ android_app {
     system_ext_specific: true,
     privileged: true,
 
-    // Both apps control the same global DAP effect at priority 100.
-    overrides: ["LunarisDolby"],
-
     static_libs: [
         "androidx.preference_preference",
         "org.lineageos.settings.resources",

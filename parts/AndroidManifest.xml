@@ -54,6 +54,7 @@
 
         <activity
             android:name=".audio.MiSoundSettingsActivity"
+            android:enabled="false"
             android:configChanges="orientation|screenSize"
             android:exported="true"
             android:label="@string/misound_title">
