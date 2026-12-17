@@ -412,7 +412,6 @@ PRODUCT_COPY_FILES += \
 ifeq ($(TARGET_USES_NOVATEK_VISDISPLAY),true)
 PRODUCT_PACKAGES += \
     vendor.novatek.hardware.visdisplaysrv-service \
-    vendor.novatek.hardware.visdisplaysrv-V1-ndk \
     vendor.qti.hardware.display.config-V12-ndk.vendor \
     d2_qservice_ctl \
     VisDisplay
