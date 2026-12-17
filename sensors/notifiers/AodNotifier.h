@@ -6,6 +6,9 @@
 
 #pragma once
 
+#include <atomic>
+#include <memory>
+
 #include "SensorNotifier.h"
 
 class AodNotifier : public SensorNotifier {
@@ -14,4 +17,7 @@ class AodNotifier : public SensorNotifier {
 
   protected:
     void notify() override;
+
+  private:
+    std::shared_ptr<std::atomic<bool>> mInDoze;
 };

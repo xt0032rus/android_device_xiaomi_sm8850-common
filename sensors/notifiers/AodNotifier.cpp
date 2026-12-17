@@ -75,7 +75,8 @@ void requestDozeBrightness(int fd, __u32 dozeBrightness) {
 
 class AodSensorCallback : public BnEventQueueCallback {
   public:
-    AodSensorCallback() {
+    explicit AodSensorCallback(std::shared_ptr<std::atomic<bool>> inDoze)
+        : mInDoze(std::move(inDoze)) {
         mDispFd.reset(open(kDispFeatureDevice, O_RDWR | O_CLOEXEC));
         if (mDispFd.get() < 0) {
             PLOG(ERROR) << "failed to open " << kDispFeatureDevice;
@@ -83,6 +84,7 @@ class AodSensorCallback : public BnEventQueueCallback {
     }
 
     ndk::ScopedAStatus onEvent(const Event& e) override {
+        if (!mInDoze->load()) return ndk::ScopedAStatus::ok();
         int value = static_cast<int>(getEventValue(e));
         LOG(DEBUG) << "aod: " << value;
         requestDozeBrightness(mDispFd.get(), (value == 3 || value == 5) ? DOZE_BRIGHTNESS_LBM
@@ -91,13 +93,16 @@ class AodSensorCallback : public BnEventQueueCallback {
     }
 
   private:
+    std::shared_ptr<std::atomic<bool>> mInDoze;
     android::base::unique_fd mDispFd;
 };
 
 }  // namespace
 
-AodNotifier::AodNotifier(std::shared_ptr<ISensorManager> manager) : SensorNotifier(manager) {
-    initializeSensorQueue("xiaomi.sensor.aod", true, ndk::SharedRefBase::make<AodSensorCallback>());
+AodNotifier::AodNotifier(std::shared_ptr<ISensorManager> manager)
+    : SensorNotifier(manager), mInDoze(std::make_shared<std::atomic<bool>>(false)) {
+    initializeSensorQueue("xiaomi.sensor.aod", true,
+                          ndk::SharedRefBase::make<AodSensorCallback>(mInDoze));
 }
 
 void AodNotifier::notify() {
@@ -121,12 +126,14 @@ void AodNotifier::notify() {
         if (poll(&pfd, 1, -1) < 0) {
             if (errno == EINTR) continue;
             PLOG(ERROR) << "failed to poll " << kDispFeatureDevice;
+            mInDoze->store(false);
             enableSensor(false);
             return;
         }
 
         if (pfd.revents & (POLLERR | POLLHUP | POLLNVAL)) {
             LOG(ERROR) << "display event device disconnected: " << pfd.revents;
+            mInDoze->store(false);
             enableSensor(false);
             return;
         }
@@ -137,6 +144,7 @@ void AodNotifier::notify() {
         if (len <= 0) {
             if (len < 0 && errno == EINTR) continue;
             LOG(ERROR) << "display event read ended: " << len;
+            mInDoze->store(false);
             enableSensor(false);
             return;
         }
@@ -164,12 +172,15 @@ void AodNotifier::notify() {
         switch (power) {
             case MI_DISP_POWER_LP1:
             case MI_DISP_POWER_LP2:
+                mInDoze->store(true);
                 enableSensor(true);
                 break;
             case MI_DISP_POWER_ON:
+                mInDoze->store(false);
                 requestDozeBrightness(dispFd.get(), DOZE_TO_NORMAL);
                 [[fallthrough]];
             default:
+                mInDoze->store(false);
                 enableSensor(false);
                 break;
         }

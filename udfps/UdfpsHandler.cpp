@@ -23,7 +23,6 @@
 #include <chrono>
 #include <condition_variable>
 #include <cstring>
-#include <fstream>
 #include <mutex>
 #include <thread>
 
@@ -34,8 +33,6 @@
 #define PARAM_FOD_RELEASED 0
 
 #define FOD_STATUS_PATH "/sys/class/touch/touch_dev/fod_press_status"
-#define FOD_STATUS_OFF 0
-#define FOD_STATUS_ON 1
 
 #define FINGERPRINT_ACQUIRED_VENDOR 7
 
@@ -70,16 +67,6 @@ static constexpr auto PROXIMITY_SETTLE = std::chrono::milliseconds(300);
  * together.
  */
 static constexpr auto PROXIMITY_COVER_GRACE = std::chrono::milliseconds(250);
-
-namespace {
-
-template <typename T>
-static void set(const std::string& path, const T& value) {
-    std::ofstream file(path);
-    file << value;
-}
-
-}  // anonymous namespace
 
 class XiaomiSM8850UdfpsHander : public UdfpsHandler {
   public:
@@ -210,16 +197,9 @@ class XiaomiSM8850UdfpsHander : public UdfpsHandler {
              * comes from onFingerUp or endGesture instead.
              */
             if (static_cast<AcquiredInfo>(result) == AcquiredInfo::GOOD) {
-                setFodStatus(FOD_STATUS_OFF);
                 wakeDevice();
                 endGesture();
             }
-        } else if (vendorCode == 201 || vendorCode == 202) {
-            /*
-             * vendorCode = 201 waiting for fingerprint authentication
-             * vendorCode = 202 waiting for fingerprint enroll
-             */
-            setFodStatus(FOD_STATUS_ON);
         }
     }
 
@@ -227,11 +207,10 @@ class XiaomiSM8850UdfpsHander : public UdfpsHandler {
         LOG(INFO) << __func__;
         takeNodePress();
         setFingerDown(false);
-        setFodStatus(FOD_STATUS_OFF);
     }
 
   private:
-    fingerprint_device_t* mDevice;
+    fingerprint_device_t* mDevice = nullptr;
     bool mFrameworkGestures = false;
     android::base::unique_fd mUinputFd;
     std::mutex mFingerDownMutex;
@@ -268,7 +247,7 @@ class XiaomiSM8850UdfpsHander : public UdfpsHandler {
         }
         mFingerDown = false;
 
-        mDevice->extCmd(mDevice, COMMAND_FOD_PRESS_STATUS, PARAM_FOD_RELEASED);
+        if (mDevice) mDevice->extCmd(mDevice, COMMAND_FOD_PRESS_STATUS, PARAM_FOD_RELEASED);
     }
 
     /*
@@ -540,11 +519,6 @@ class XiaomiSM8850UdfpsHander : public UdfpsHandler {
         }
     }
 
-    void setFodStatus(int value) {
-        if (mFrameworkGestures) return;
-        set(FOD_STATUS_PATH, value);
-    }
-
     /*
      * Never deduplicate a press: a latched one would swallow every later press
      * until cancel(). The vendor HAL already drops a second down while queued,
@@ -565,6 +539,10 @@ class XiaomiSM8850UdfpsHander : public UdfpsHandler {
             mNodePressed = false;
         }
 
+        if (!mDevice) {
+            LOG(ERROR) << "Fingerprint device is null";
+            return;
+        }
         mDevice->extCmd(mDevice, COMMAND_FOD_PRESS_STATUS,
                         pressed ? PARAM_FOD_PRESSED : PARAM_FOD_RELEASED);
     }

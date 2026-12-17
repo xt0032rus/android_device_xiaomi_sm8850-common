@@ -121,3 +121,8 @@ genfscon sysfs /devices/platform/soc/32300000.remoteproc-cdsp/remoteproc/remotep
 
 # UFS discard limit configured by init.qcom.rc.
 genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:0/block/sda/queue/discard_max_bytes u:object_r:vendor_sysfs_discard_max_bytes:s0
+
+# Power hint nodes
+genfscon proc /sys/walt u:object_r:proc_sched:s0
+genfscon sysfs /class/power_debug/temp_aware u:object_r:sysfs_poweraware:s0
+genfscon sysfs /powersave u:object_r:sysfs_power_save:s0

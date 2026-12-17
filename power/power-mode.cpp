@@ -7,7 +7,9 @@
 #include <aidl/android/hardware/power/BnPower.h>
 #include <android-base/file.h>
 #include <android-base/logging.h>
+#include <fcntl.h>
 #include <sys/ioctl.h>
+#include <unistd.h>
 
 #define CMD_DATA_BUF_SIZE 256
 #define COMMON_DATA_CMD 0
@@ -31,10 +33,11 @@ typedef struct {
 #define TOUCH_IOC_SELECT_TOUCH_ID _IOW(TOUCH_MAGIC, SELECT_TOUCH_ID, int)
 
 namespace aidl {
-namespace android {
+namespace google {
 namespace hardware {
 namespace power {
 namespace impl {
+namespace pixel {
 
 using ::aidl::android::hardware::power::Mode;
 
@@ -51,29 +54,29 @@ bool isDeviceSpecificModeSupported(Mode type, bool* _aidl_return) {
 
 bool setDeviceSpecificMode(Mode type, bool enabled) {
     switch (type) {
-        case Mode::DOUBLE_TAP_TO_WAKE: {
-            int fd = open(TOUCH_DEV_PATH, O_RDWR);
-            ioctl(fd, TOUCH_IOC_SELECT_TOUCH_ID, TOUCH_ID);
-            touch_data data = {};
-            data.touch_id = TOUCH_ID;
-            data.cmd = SET_CUR_VALUE;
-            data.mode = TOUCH_DOUBLETAP_MODE;
-            data.data_len = 1;
-            data.data_buf[0] = enabled ? 1 : 0;
-            ioctl(fd, TOUCH_IOC_COMMON_DATA, &data);
-            close(fd);
-            return true;
-        }
+        case Mode::DOUBLE_TAP_TO_WAKE:
         case Mode::DISPLAY_INACTIVE: {
-            int fd = open(TOUCH_DEV_PATH, O_RDWR);
-            ioctl(fd, TOUCH_IOC_SELECT_TOUCH_ID, TOUCH_ID);
+            int fd = open(TOUCH_DEV_PATH, O_RDWR | O_CLOEXEC);
+            if (fd < 0) {
+                PLOG(ERROR) << "Failed to open " << TOUCH_DEV_PATH;
+                return false;
+            }
+            if (ioctl(fd, TOUCH_IOC_SELECT_TOUCH_ID, TOUCH_ID) < 0) {
+                PLOG(ERROR) << "Failed to select touch id";
+                close(fd);
+                return false;
+            }
             touch_data data = {};
             data.touch_id = TOUCH_ID;
             data.cmd = SET_CUR_VALUE;
-            data.mode = TOUCH_FOD_ENABLE_MODE;
+            data.mode = type == Mode::DOUBLE_TAP_TO_WAKE ? TOUCH_DOUBLETAP_MODE : TOUCH_FOD_ENABLE_MODE;
             data.data_len = 1;
             data.data_buf[0] = enabled ? 1 : 0;
-            ioctl(fd, TOUCH_IOC_COMMON_DATA, &data);
+            if (ioctl(fd, TOUCH_IOC_COMMON_DATA, &data) < 0) {
+                PLOG(ERROR) << "Failed to set touch mode";
+                close(fd);
+                return false;
+            }
             close(fd);
             return true;
         }
@@ -82,8 +85,9 @@ bool setDeviceSpecificMode(Mode type, bool enabled) {
     }
 }
 
+}  // namespace pixel
 }  // namespace impl
 }  // namespace power
 }  // namespace hardware
-}  // namespace android
+}  // namespace google
 }  // namespace aidl
