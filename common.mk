@@ -325,8 +325,27 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/fstab.qcom:$(TARGET_COPY_OUT_VENDOR_RAMDISK)/first_stage_ramdisk/fstab.qcom
 
-# Parts
+# Myron audio tuning
+ifeq ($(TARGET_PRODUCT),infinity_myron)
+PRODUCT_ODM_PROPERTIES += \
+    ro.vendor.audio.bose.effect.enable=true \
+    persist.vendor.audio.supereffect.enable=true \
+    vendor.audio.effect_policy.support=true \
+    ro.vendor.dolby.dap_bypassed_on_tiny_volume=false \
+    ro.audio.spatializer_enabled=true \
+    persist.vendor.audio.spatializer.enable=false \
+    persist.vendor.audio.cinema.support=true \
+    vendor.audio.mute.delay.us=50000 \
+    vendor.audio.unmute.delay.us=300000 \
+    vendor.audio.start.boost=true \
+    persist.vendor.audio.spf_restart=true \
+    ro.vendor.audio.hifi.config=13 \
+    ro.vendor.audio.clean_speaker=true
+endif
+
+# MiSound and Parts
 PRODUCT_PACKAGES += \
+    XiaomiMiSound \
     XiaomiParts
 
 # Radio init compatibility

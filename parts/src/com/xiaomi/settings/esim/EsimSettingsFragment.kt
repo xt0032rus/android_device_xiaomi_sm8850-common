@@ -5,7 +5,12 @@
 package com.xiaomi.settings.esim
 
 import android.app.AlertDialog
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.Bundle
+import android.telephony.TelephonyManager
 import android.widget.Toast
 import androidx.preference.Preference
 import androidx.preference.SwitchPreferenceCompat
@@ -19,6 +24,13 @@ class EsimSettingsFragment : SettingsBasePreferenceFragment(),
     private lateinit var toggle: SwitchPreferenceCompat
     private var switching = false
     private val executor = Executors.newSingleThreadExecutor()
+    private val slotStatusReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (!switching && isAdded) {
+                refresh()
+            }
+        }
+    }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.settings_esim, rootKey)
@@ -28,9 +40,23 @@ class EsimSettingsFragment : SettingsBasePreferenceFragment(),
         toggle.onPreferenceChangeListener = this
     }
 
+    override fun onStart() {
+        super.onStart()
+        requireContext().registerReceiver(
+            slotStatusReceiver,
+            IntentFilter(TelephonyManager.ACTION_SIM_SLOT_STATUS_CHANGED),
+            Context.RECEIVER_EXPORTED,
+        )
+    }
+
     override fun onResume() {
         super.onResume()
         refresh()
+    }
+
+    override fun onStop() {
+        requireContext().unregisterReceiver(slotStatusReceiver)
+        super.onStop()
     }
 
     override fun onDestroy() {
@@ -66,8 +92,13 @@ class EsimSettingsFragment : SettingsBasePreferenceFragment(),
             host.runOnUiThread {
                 switching = false
                 if (isAdded) {
-                    if (!ok) Toast.makeText(appContext, R.string.esim_switch_failed, Toast.LENGTH_LONG).show()
-                    refresh()
+                    if (ok) {
+                        toggle.isEnabled = true
+                        toggle.isChecked = enabled
+                    } else {
+                        Toast.makeText(appContext, R.string.esim_switch_failed, Toast.LENGTH_LONG).show()
+                        refresh()
+                    }
                 }
             }
         }

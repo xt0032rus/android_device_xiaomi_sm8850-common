@@ -1,9 +1,13 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
 android_app {
     name: "XiaomiParts",
     certificate: "platform",
     defaults: ["SettingsLibDefaults"],
     srcs: ["src/**/*.kt"],
-    exclude_srcs: ["src/com/xiaomi/settings/audio/**/*.kt"],
     platform_apis: true,
     privileged: true,
     system_ext_specific: true,

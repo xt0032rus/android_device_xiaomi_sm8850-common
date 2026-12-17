@@ -7,12 +7,12 @@ package com.xiaomi.settings
 
 import android.content.BroadcastReceiver
 import android.content.ComponentName
-import android.content.pm.PackageManager
-import com.xiaomi.settings.esim.EsimSettingsActivity
-import com.xiaomi.settings.esim.EsimSlotController
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.util.Log
+import com.xiaomi.settings.esim.EsimSettingsActivity
+import com.xiaomi.settings.esim.EsimSlotController
 import com.xiaomi.settings.touch.TouchReportRateService
 
 class BootCompletedReceiver : BroadcastReceiver() {
@@ -26,16 +26,26 @@ class BootCompletedReceiver : BroadcastReceiver() {
     }
 
     private fun onBootCompleted(context: Context) {
+        val hasEuicc =
+            context.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY_EUICC) &&
+                (context.resources
+                    .getIntArray(com.android.internal.R.array.non_removable_euicc_slots)
+                    .isNotEmpty() || EsimSlotController(context).getSwitchableSlot() >= 0)
+        Log.i(TAG, "eSIM supported: $hasEuicc")
+        setComponentEnabled(context, EsimSettingsActivity::class.java.name, hasEuicc)
+    }
+
+    private fun setComponentEnabled(context: Context, component: String, enabled: Boolean) {
+        val name = ComponentName(context, component)
         val pm = context.packageManager
-        val supported = pm.hasSystemFeature(PackageManager.FEATURE_TELEPHONY_EUICC) &&
-            (context.resources
-                .getIntArray(com.android.internal.R.array.non_removable_euicc_slots)
-                .isNotEmpty() || EsimSlotController(context).getSwitchableSlot() >= 0)
-        val component = ComponentName(context, EsimSettingsActivity::class.java)
-        val state = if (supported) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-            else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-        if (pm.getComponentEnabledSetting(component) != state) {
-            pm.setComponentEnabledSetting(component, state, PackageManager.DONT_KILL_APP)
+        val newState =
+            if (enabled) {
+                PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+            } else {
+                PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+            }
+        if (pm.getComponentEnabledSetting(name) != newState) {
+            pm.setComponentEnabledSetting(name, newState, PackageManager.DONT_KILL_APP)
         }
     }
 
