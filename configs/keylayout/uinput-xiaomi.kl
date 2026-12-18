@@ -1,0 +1,6 @@
+# Standard Android mappings for Xiaomi virtual input.
+key 102   MOVE_HOME
+key 116   POWER
+key 139   MENU
+key 158   BACK
+key 306   BUTTON_C
