@@ -21,4 +21,13 @@
     <string name="esim_in_use_title">eSIM используется</string>
     <string name="esim_in_use_message">Отключите профиль eSIM в настройках SIM перед переходом на физическую SIM-карту</string>
     <string name="esim_switch_failed">Не удалось переключить второй слот SIM</string>
+    <string name="charging_temp_cutoff_title">Температура зарядки</string>
+    <string name="charging_temp_cutoff_summary">Целевая температура батареи при быстрой зарядке</string>
+    <string name="charging_temp_cutoff_default">По умолчанию</string>
+    <string name="charging_temp_cutoff_38">38 °C</string>
+    <string name="charging_temp_cutoff_40">40 °C</string>
+    <string name="charging_temp_cutoff_42">42 °C</string>
+    <string name="charging_temp_cutoff_44">44 °C</string>
+    <string name="charging_temp_cutoff_45">45 °C</string>
+    <string name="charging_temp_cutoff_footer">Ток регулируется вблизи выбранной температуры батареи. Более высокая температура может усилить нагрев и износ батареи.</string>
 </resources>
