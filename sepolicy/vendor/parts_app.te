@@ -1,0 +1,4 @@
+# Allow XiaomiParts to access only the charging cutoff attribute.
+allow parts_app vendor_sysfs_xm_power:dir search;
+allow parts_app vendor_sysfs_xm_power:lnk_file read;
+allow parts_app vendor_sysfs_mca_charge_cutoff:file { getattr open read write };
