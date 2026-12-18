@@ -81,6 +81,15 @@ class MiSoundSettingsFragment :
         private const val EQ_FORGET_OUTPUT_KEY = "misound_eq_forget_output"
     }
 
+    private val dolbyInstalled: Boolean by lazy {
+        try {
+            requireContext().packageManager.getApplicationInfo("org.lunaris.dolby", 0)
+            true
+        } catch (_: android.content.pm.PackageManager.NameNotFoundException) {
+            false
+        }
+    }
+
     private val eqSettings get() = EqSettings.active(requireContext().contentResolver)
     private var preEditPreset: Int = 0
 
@@ -95,8 +104,13 @@ class MiSoundSettingsFragment :
         setPreferencesFromResource(R.xml.settings_misound, rootKey)
 
         // Master & Bose 2.1
-        bindSwitch(SETTING_KEY, DEFAULT_ENABLED)
+        bindSwitch(SETTING_KEY, if (dolbyInstalled) 0 else DEFAULT_ENABLED)
+        if (dolbyInstalled) {
+            findPreference<SwitchPreferenceCompat>(SETTING_KEY)?.summary =
+                getString(R.string.misound_dolby_integration_summary)
+        }
         bindList(ENGINE_SETTING_KEY, DEFAULT_ENGINE)
+        if (dolbyInstalled) findPreference<Preference>(ENGINE_SETTING_KEY)?.isVisible = false
         bindList(MODE_SETTING_KEY, DEFAULT_MODE)
 
         // Native 10-band Graphic Equalizer
@@ -193,8 +207,8 @@ class MiSoundSettingsFragment :
         engineOverride: Int? = null,
     ) {
         val resolver = requireContext().contentResolver
-        val masterEnabled = enabledOverride ?: (getSystemInt(SETTING_KEY, DEFAULT_ENABLED) == 1)
-        val engine = engineOverride ?: getSystemInt(ENGINE_SETTING_KEY, DEFAULT_ENGINE)
+        val masterEnabled = enabledOverride ?: (getSystemInt(SETTING_KEY, if (dolbyInstalled) 0 else DEFAULT_ENABLED) == 1)
+        val engine = if (dolbyInstalled) 1 else engineOverride ?: getSystemInt(ENGINE_SETTING_KEY, DEFAULT_ENGINE)
 
         findPreference<PreferenceCategory>(CAT_BOSE_AUDIO)?.isEnabled = masterEnabled
         findPreference<PreferenceCategory>(CAT_GRAPHIC_EQ)?.isEnabled = masterEnabled

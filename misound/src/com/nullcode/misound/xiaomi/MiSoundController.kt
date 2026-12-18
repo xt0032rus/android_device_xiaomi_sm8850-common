@@ -122,6 +122,13 @@ internal class MiSoundController private constructor(
 
     private val audioManager = context.getSystemService(AudioManager::class.java)!!
     private val boseEnabled = SystemProperties.getBoolean(PROP_BOSE_EFFECT_ENABLE, false)
+    // LunarisDolby owns the DAP effect when installed.
+    private val dolbyInstalled = try {
+        context.packageManager.getApplicationInfo("org.lunaris.dolby", 0)
+        true
+    } catch (_: android.content.pm.PackageManager.NameNotFoundException) {
+        false
+    }
     private val thread = HandlerThread("MiSoundController").apply { start() }
     private val worker = Handler(thread.looper)
     private val executor = Executor { worker.post(it) }
@@ -681,7 +688,9 @@ internal class MiSoundController private constructor(
                     .onFailure { Log.w(TAG, "Failed to suspend MiSoundAudioEffect", it) }
             }
         }
-        if (clearActiveEffect) {
+        // Leave the routing of other audio controllers untouched until we have
+        // successfully selected an effect ourselves.
+        if (clearActiveEffect && nativeParamWrites["activeEffect"] in listOf("misound", "dolby")) {
             setAudioParams("activeEffect=none")
         }
     }
@@ -748,8 +757,9 @@ internal class MiSoundController private constructor(
             UserHandle.USER_CURRENT,
         )
         return AudioConfig(
-            engine = readInt(ENGINE_SETTING_KEY, DEFAULT_ENGINE)
-                .takeIf { it in ENGINE_BOSE_CLASSIC..ENGINE_BOSE_BALANCED } ?: DEFAULT_ENGINE,
+            engine = if (dolbyInstalled) ENGINE_BOSE_BALANCED else
+                readInt(ENGINE_SETTING_KEY, DEFAULT_ENGINE)
+                    .takeIf { it in ENGINE_BOSE_CLASSIC..ENGINE_BOSE_BALANCED } ?: DEFAULT_ENGINE,
             mode = readInt(MODE_SETTING_KEY, DEFAULT_MODE)
                 .takeIf { it in 0..2 } ?: DEFAULT_MODE,
             surround3d = readToggle(SETTING_KEY_3D_SURROUND, DEFAULT_3D_SURROUND),
@@ -782,6 +792,7 @@ internal class MiSoundController private constructor(
 
     private fun readEnabled(): Boolean {
         val sysValue = readInt(SETTING_KEY, -1)
+        if (dolbyInstalled && sysValue == -1) return false
         if (sysValue != -1) {
             return sysValue == 1
         }

@@ -11,6 +11,10 @@
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_ROUTING" />
 
+    <queries>
+        <package android:name="org.lunaris.dolby" />
+    </queries>
+
     <application
         android:allowBackup="false"
         android:label="@string/misound_title"
