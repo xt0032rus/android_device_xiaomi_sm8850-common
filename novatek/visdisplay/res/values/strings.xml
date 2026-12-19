@@ -31,7 +31,7 @@
     <string name="visdisplay_reset_title">Reset to defaults</string>
     <string name="visdisplay_reset_message">Reset all D2 presets, tuning options, and per-app rules?</string>
     <string name="visdisplay_reset_action">Reset</string>
-    <string name="visdisplay_footer">Automatically switches SDM to DualDPU (disables Partial Update) while active to avoid panel corruption, and locks refresh rate to 120 Hz for optical-flow MEMC.</string>
+    <string name="visdisplay_footer">Automatically switches SDM to DualDPU (disables Partial Update) while active to avoid panel corruption, and locks refresh rate to 120 Hz to prevent flicker.</string>
 
     <string name="visdisplay_preset_off">Off</string>
     <string name="visdisplay_preset_video_hdr">Video HDR</string>
