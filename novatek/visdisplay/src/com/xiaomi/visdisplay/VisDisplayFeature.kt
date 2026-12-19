@@ -8,16 +8,12 @@ package com.xiaomi.visdisplay
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
-import android.os.SystemProperties
 import android.os.UserHandle
 
-/** Gates VisDisplay UI, QS tile, and controller service on DualDPU hardware support. */
+/** The app is included only in products that enable Novatek VisDisplay. */
 object VisDisplayFeature {
-    private const val PROP_DUALDPU_SUPPORT = "ro.vendor.display.dualDPU.support"
-
     fun isSupported(): Boolean =
-        UserHandle.myUserId() == 0 &&
-            SystemProperties.getBoolean(PROP_DUALDPU_SUPPORT, false)
+        UserHandle.myUserId() == 0
 
     fun configure(context: Context) {
         val state = if (isSupported()) {
