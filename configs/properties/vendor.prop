@@ -14,6 +14,7 @@ ro.vendor.audio.ear.scan.support=true
 ro.vendor.audio.enable.cid=true
 ro.vendor.audio.extendtonecallendedlength=true
 ro.vendor.audio.feature.fade=true
+ro.vendor.audio.misound.bluetooth.enable=true
 ro.vendor.audio.feature.spatial=5
 ro.vendor.audio.fweffect=true
 ro.vendor.audio.gain.support=true

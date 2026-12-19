@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="misound_title">MiSound</string>
+
+    <!-- Per-output-device profiles (EarpieceEQ v0.21 route system) -->
+    <string name="eq_route_builtin">Встроенные динамики</string>
+    <string name="eq_route_external">Внешний выход</string>
+    <string name="eq_route_unknown">Не удалось определить выход</string>
+</resources>
