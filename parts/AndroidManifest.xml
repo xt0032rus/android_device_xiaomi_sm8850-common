@@ -15,12 +15,33 @@
     <uses-permission android:name="android.permission.MODIFY_PHONE_STATE" />
     <uses-permission android:name="android.permission.READ_PRIVILEGED_PHONE_STATE" />
 
+    <queries>
+        <package android:name="com.xiaomi.visdisplay" />
+        <package android:name="com.xiaomi.thermalscene" />
+    </queries>
+
     <application
         android:label="@string/app_name"
         android:persistent="true"
         android:defaultToDeviceProtectedStorage="true"
         android:directBootAware="true"
         android:theme="@style/Theme.SubSettingsBase.Expressive">
+
+        <activity
+            android:name=".DeviceSettingsActivity"
+            android:configChanges="orientation|screenSize"
+            android:exported="true"
+            android:label="@string/device_settings_title">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+            </intent-filter>
+            <meta-data
+                android:name="com.android.settings.category"
+                android:value="com.android.settings.category.ia.system" />
+            <meta-data
+                android:name="com.android.settings.summary"
+                android:value="@string/device_settings_summary" />
+        </activity>
 
         <receiver
             android:name=".BootCompletedReceiver"
@@ -42,15 +63,6 @@
             android:configChanges="orientation|screenSize"
             android:exported="true"
             android:label="@string/touch_title">
-            <intent-filter>
-                <action android:name="com.android.settings.action.IA_SETTINGS" />
-            </intent-filter>
-            <meta-data
-                android:name="com.android.settings.category"
-                android:value="com.android.settings.category.ia.display" />
-            <meta-data
-                android:name="com.android.settings.order"
-                android:value="-10" />
         </activity>
 
         <activity
@@ -58,17 +70,6 @@
             android:configChanges="orientation|screenSize"
             android:exported="true"
             android:label="@string/misound_title">
-            <intent-filter>
-                <action android:name="com.android.settings.action.IA_SETTINGS" />
-            </intent-filter>
-            <meta-data
-                android:name="com.android.settings.category"
-                android:value="com.android.settings.category.ia.sound" />
-            <!-- Sit at the bottom of the Sound category so the row appears
-                 after the system-provided audio entries. -->
-            <meta-data
-                android:name="com.android.settings.order"
-                android:value="100" />
         </activity>
 
         <activity
@@ -78,15 +79,6 @@
             android:exported="true"
             android:permission="android.permission.MODIFY_PHONE_STATE"
             android:label="@string/esim_settings_title">
-            <intent-filter>
-                <action android:name="com.android.settings.action.IA_SETTINGS" />
-            </intent-filter>
-            <meta-data
-                android:name="com.android.settings.category"
-                android:value="com.android.settings.category.ia.wireless" />
-            <meta-data
-                android:name="com.android.settings.summary"
-                android:value="@string/esim_settings_summary" />
         </activity>
 
         <activity
@@ -94,18 +86,6 @@
             android:configChanges="orientation|screenSize"
             android:exported="true"
             android:label="@string/charging_temp_cutoff_title">
-            <intent-filter>
-                <action android:name="com.android.settings.action.IA_SETTINGS" />
-            </intent-filter>
-            <meta-data
-                android:name="com.android.settings.category"
-                android:value="com.android.settings.category.ia.battery" />
-            <meta-data
-                android:name="com.android.settings.order"
-                android:value="100" />
-            <meta-data
-                android:name="com.android.settings.summary"
-                android:value="@string/charging_temp_cutoff_summary" />
         </activity>
     </application>
 </manifest>

@@ -30,6 +30,12 @@
             </intent-filter>
         </receiver>
 
+        <activity
+            android:name=".ThermalSettingsActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.DeviceDefault"
+            android:label="@string/thermal_settings_title" />
+
         <service
             android:name=".ThermalSceneService"
             android:exported="false" />

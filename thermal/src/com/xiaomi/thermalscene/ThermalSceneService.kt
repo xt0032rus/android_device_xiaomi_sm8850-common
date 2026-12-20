@@ -166,6 +166,8 @@ class ThermalSceneService : Service() {
             Log.i(TAG, "Scene ${lastScene ?: "?"} -> $scene (top=$topPackage screenOn=$screenOn " +
                 "charging=$charging mode=$audioMode)")
             lastScene = scene
+            getSharedPreferences("scene_status", MODE_PRIVATE).edit()
+                .putString("scene", scene.name).apply()
         }
     }
 

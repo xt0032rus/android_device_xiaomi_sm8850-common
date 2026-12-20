@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="device_settings_title">Device settings</string>
+    <string name="device_settings_summary">Display, sound, touch and thermal settings</string>
+    <string name="device_visdisplay_title">D2 Display</string>
+    <string name="device_thermal_title">Thermal scenes</string>
+</resources>
