@@ -37,7 +37,13 @@
             </intent-filter>
             <meta-data
                 android:name="com.android.settings.category"
-                android:value="com.android.settings.category.ia.system" />
+                android:value="com.android.settings.category.ia.homepage" />
+            <meta-data
+                android:name="com.android.settings.icon"
+                android:resource="@drawable/device_settings_icon" />
+            <meta-data
+                android:name="com.android.settings.keyhint"
+                android:value="xiaomi_device_settings" />
             <meta-data
                 android:name="com.android.settings.summary"
                 android:value="@string/device_settings_summary" />
