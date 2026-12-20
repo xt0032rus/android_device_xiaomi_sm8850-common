@@ -79,6 +79,15 @@
             android:exported="true"
             android:permission="android.permission.MODIFY_PHONE_STATE"
             android:label="@string/esim_settings_title">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+            </intent-filter>
+            <meta-data
+                android:name="com.android.settings.category"
+                android:value="com.android.settings.category.ia.wireless" />
+            <meta-data
+                android:name="com.android.settings.summary"
+                android:value="@string/esim_settings_summary" />
         </activity>
 
         <activity

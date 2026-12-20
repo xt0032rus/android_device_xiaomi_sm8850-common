@@ -8,12 +8,12 @@ import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
 import androidx.preference.Preference
+import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragmentCompat
 import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity
 import com.android.settingslib.collapsingtoolbar.R as SettingsLibR
 import com.xiaomi.settings.audio.MiSoundSettingsActivity
 import com.xiaomi.settings.battery.ChargingSettingsActivity
-import com.xiaomi.settings.esim.EsimSettingsActivity
 import com.xiaomi.settings.touch.TouchSettingsActivity
 
 class DeviceSettingsActivity : CollapsingToolbarBaseActivity() {
@@ -36,24 +36,43 @@ class DeviceSettingsFragment : PreferenceFragmentCompat() {
     override fun onResume() {
         super.onResume()
         preferenceScreen.removeAll()
-        addPage(R.string.device_visdisplay_title, "com.xiaomi.visdisplay",
+        val display = group(R.string.device_display_group)
+        addPage(display, R.string.device_visdisplay_title, R.string.device_d2_summary,
+            R.drawable.device_display, "com.xiaomi.visdisplay",
             "com.xiaomi.visdisplay.VisDisplaySettingsActivity")
-        addPage(R.string.misound_title, MiSoundSettingsActivity::class.java.name)
-        addPage(R.string.touch_title, TouchSettingsActivity::class.java.name)
-        addPage(R.string.charging_temp_cutoff_title, ChargingSettingsActivity::class.java.name)
-        addPage(R.string.device_thermal_title, "com.xiaomi.thermalscene",
+        addPage(display, R.string.touch_title, R.string.device_touch_summary,
+            R.drawable.device_touch, requireContext().packageName, TouchSettingsActivity::class.java.name)
+
+        val sound = group(R.string.device_sound_group)
+        addPage(sound, R.string.misound_title, R.string.device_sound_summary,
+            R.drawable.device_sound, requireContext().packageName, MiSoundSettingsActivity::class.java.name)
+
+        val power = group(R.string.device_power_group)
+        addPage(power, R.string.charging_temp_cutoff_title, R.string.device_charge_summary,
+            R.drawable.device_charge, requireContext().packageName, ChargingSettingsActivity::class.java.name)
+        addPage(power, R.string.device_thermal_title, R.string.device_thermal_summary,
+            R.drawable.device_thermal, "com.xiaomi.thermalscene",
             "com.xiaomi.thermalscene.ThermalSettingsActivity")
-        addPage(R.string.esim_settings_title, EsimSettingsActivity::class.java.name)
     }
 
-    private fun addPage(title: Int, className: String) =
-        addPage(title, requireContext().packageName, className)
+    private fun group(title: Int): PreferenceCategory =
+        PreferenceCategory(requireContext()).apply {
+            setTitle(title)
+            isIconSpaceReserved = false
+            preferenceScreen.addPreference(this)
+        }
 
-    private fun addPage(title: Int, packageName: String, className: String) {
+    private fun addPage(
+        group: PreferenceCategory, title: Int, summary: Int, icon: Int,
+        packageName: String, className: String,
+    ) {
         val intent = Intent().setComponent(ComponentName(packageName, className))
         if (intent.resolveActivity(requireContext().packageManager) == null) return
-        preferenceScreen.addPreference(Preference(requireContext()).apply {
-            this.title = getString(title)
+        group.addPreference(Preference(requireContext()).apply {
+            setTitle(title)
+            setSummary(summary)
+            setIcon(icon)
+            isIconSpaceReserved = true
             this.intent = intent
         })
     }
