@@ -39,7 +39,7 @@ class MiSoundSettingsFragment :
         private const val MODE_SETTING_KEY = "misound_mode"
 
         private const val DEFAULT_ENABLED = 1
-        private const val DEFAULT_ENGINE = 1 // MiSound
+        private const val DEFAULT_ENGINE = 0 // Bose Classic (Dolby 2.1)
         private const val DEFAULT_MODE = 1 // Bass Boost
 
         // Category keys for engine-aware visibility
@@ -95,9 +95,7 @@ class MiSoundSettingsFragment :
 
         // Master & Bose 2.1
         bindSwitch(SETTING_KEY, DEFAULT_ENABLED)
-        if (getSystemInt(ENGINE_SETTING_KEY, DEFAULT_ENGINE) != DEFAULT_ENGINE) {
-            putSystemInt(ENGINE_SETTING_KEY, DEFAULT_ENGINE)
-        }
+        bindList(ENGINE_SETTING_KEY, DEFAULT_ENGINE)
         bindList(MODE_SETTING_KEY, DEFAULT_MODE)
 
         // Native 10-band Graphic Equalizer
@@ -110,6 +108,15 @@ class MiSoundSettingsFragment :
                 true
             }
         }
+
+        // Dolby DAP (Bose Classic)
+        bindList(DOLBY_IEQ_KEY, 2)
+        bindSwitch(DOLBY_DIALOG_ENABLE_KEY, 1)
+        bindSeekBar(DOLBY_DIALOG_AMOUNT_KEY, 3)
+        bindSwitch(DOLBY_LEVELER_ENABLE_KEY, 0)
+        bindSeekBar(DOLBY_LEVELER_AMOUNT_KEY, 4)
+        bindSwitch(DOLBY_VIRTUAL_BASS_KEY, 1)
+        bindSwitch(DOLBY_VIRTUALIZER_KEY, 0)
 
         // MiSound (Bose Balanced)
         bindSwitch(MISOUND_3D_SURROUND_KEY, 0)
@@ -180,17 +187,43 @@ class MiSoundSettingsFragment :
     ) {
         val resolver = requireContext().contentResolver
         val masterEnabled = enabledOverride ?: (getSystemInt(SETTING_KEY, DEFAULT_ENABLED) == 1)
+        val engine = engineOverride ?: getSystemInt(ENGINE_SETTING_KEY, DEFAULT_ENGINE)
+
         findPreference<PreferenceCategory>(CAT_BOSE_AUDIO)?.isEnabled = masterEnabled
         findPreference<PreferenceCategory>(CAT_GRAPHIC_EQ)?.isEnabled = masterEnabled
-        findPreference<PreferenceCategory>(CAT_MISOUND_TUNING)?.isEnabled = masterEnabled
+        findPreference<PreferenceCategory>(CAT_DOLBY_TUNING)?.apply {
+            isVisible = engine == 0
+            isEnabled = masterEnabled
+        }
+        findPreference<PreferenceCategory>(CAT_MISOUND_TUNING)?.apply {
+            isVisible = engine == 1
+            isEnabled = masterEnabled
+        }
         findPreference<Preference>(GEQ_CUSTOM_KEY)?.summary = geqSummary()
-        refreshBackSpeakerState()
+        refreshBackSpeakerState(masterEnabled, engine)
     }
 
-    private fun refreshBackSpeakerState() {
-        findPreference<SwitchPreferenceCompat>(EQ_APPLY_BACK_KEY)?.isVisible = false
-        findPreference<Preference>(EQ_EDIT_BACK_KEY)?.isVisible = false
-        if (eqSettings.applyBack) eqSettings.applyBack = false
+    private fun refreshBackSpeakerState(
+        masterEnabled: Boolean = getSystemInt(SETTING_KEY, DEFAULT_ENABLED) == 1,
+        engine: Int = getSystemInt(ENGINE_SETTING_KEY, DEFAULT_ENGINE),
+    ) {
+        val resolver = requireContext().contentResolver
+        val known = RouteProfilesUi.isKnown(resolver)
+        val external = RouteProfilesUi.isExternal(resolver)
+        val eqEnabled = eqSettings.enabled
+        val backVisible = eqEnabled && !external
+        val dolbyActive = masterEnabled && engine == 0
+        val backEnabled = known && eqEnabled && dolbyActive
+
+        findPreference<SwitchPreferenceCompat>(EQ_APPLY_BACK_KEY)?.apply {
+            isVisible = backVisible
+            isEnabled = backEnabled
+            setSummary(if (dolbyActive) R.string.eq_apply_back_summary else R.string.eq_apply_back_requires_dolby)
+        }
+        findPreference<Preference>(EQ_EDIT_BACK_KEY)?.apply {
+            isVisible = backVisible
+            isEnabled = backEnabled
+        }
     }
 
     private fun refreshOutputState() {
@@ -435,7 +468,7 @@ class MiSoundSettingsFragment :
                 updateListSummary(preference, newValue)
                 refreshEngineVisibility(engineOverride = engine)
             }
-            MODE_SETTING_KEY -> {
+            MODE_SETTING_KEY, DOLBY_IEQ_KEY -> {
                 val intVal = (newValue as String).toInt()
                 Log.d(TAG, "${preference.key} -> $intVal")
                 putSystemInt(preference.key, intVal)

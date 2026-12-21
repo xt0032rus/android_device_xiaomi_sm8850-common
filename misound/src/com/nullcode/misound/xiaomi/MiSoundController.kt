@@ -131,7 +131,8 @@ internal class MiSoundController private constructor(
         DolbyAudioEffect.loadSpeakerAudioOptimizerTunings()
     }
     private val boseEnabled =
-        SystemProperties.getBoolean(PROP_BOSE_EFFECT_ENABLE, false)
+        SystemProperties.getBoolean(PROP_BOSE_EFFECT_ENABLE, false) ||
+            dolbyBaseAobs.containsKey("speaker_bass")
     private val thread = HandlerThread("MiSoundController").apply { start() }
     private val worker = Handler(thread.looper)
     private val executor = Executor { worker.post(it) }
@@ -229,7 +230,7 @@ internal class MiSoundController private constructor(
     }
 
     init {
-        Log.i(TAG, "initialized (boseEnabled=$boseEnabled)")
+        Log.i(TAG, "initialized (boseEnabled=$boseEnabled, speakerAobsTunings=${dolbyBaseAobs.size})")
     }
 
     fun onBootCompleted() {
@@ -350,6 +351,13 @@ internal class MiSoundController private constructor(
 
         try {
             val volume = if (boseEnabled) speakerVolume() else 0
+            if (config.engine == ENGINE_BOSE_CLASSIC) {
+                if (applyDolbyClassic(config, volume)) {
+                    resetRetry()
+                    return
+                }
+                Log.w(TAG, "DolbyAudioEffect unavailable, falling back to MiSound")
+            }
             applyMiSoundBalanced(config, volume)
             resetRetry()
         } catch (e: ControlLostException) {
@@ -807,7 +815,8 @@ internal class MiSoundController private constructor(
             UserHandle.USER_CURRENT,
         )
         return AudioConfig(
-            engine = ENGINE_BOSE_BALANCED,
+            engine = readInt(ENGINE_SETTING_KEY, DEFAULT_ENGINE)
+                .takeIf { it in ENGINE_BOSE_CLASSIC..ENGINE_BOSE_BALANCED } ?: DEFAULT_ENGINE,
             mode = readInt(MODE_SETTING_KEY, DEFAULT_MODE)
                 .takeIf { it in 0..2 } ?: DEFAULT_MODE,
             surround3d = readToggle(SETTING_KEY_3D_SURROUND, DEFAULT_3D_SURROUND),

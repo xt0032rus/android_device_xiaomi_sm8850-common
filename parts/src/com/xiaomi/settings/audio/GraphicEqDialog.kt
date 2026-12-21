@@ -66,7 +66,7 @@ object GraphicEqPresets {
 
 /**
  * Live-preview 10-band native Graphic Equalizer editor dialog with vertical sliders.
- * Drives MiSound's 10-band EQ.
+ * Drives Dolby's 20-band HW GEQ (Bose Classic) or MiSound's 10-band EQ (Bose Balanced).
  */
 class GraphicEqDialog : DialogFragment() {
 

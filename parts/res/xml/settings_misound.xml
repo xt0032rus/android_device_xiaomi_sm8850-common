@@ -18,6 +18,15 @@
         android:title="@string/misound_cat_audio">
 
         <ListPreference
+            android:key="misound_engine"
+            android:persistent="false"
+            android:title="@string/misound_engine_title"
+            android:summary="%s"
+            android:entries="@array/misound_engine_entries"
+            android:entryValues="@array/misound_engine_values"
+            android:defaultValue="0" />
+
+        <ListPreference
             android:key="misound_mode"
             android:persistent="false"
             android:title="@string/misound_mode_title"
@@ -53,6 +62,65 @@
             android:key="misound_geq_custom"
             android:dependency="misound_geq_enabled"
             android:title="@string/misound_geq_custom_title" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="cat_dolby_tuning"
+        android:title="@string/misound_cat_dolby">
+
+        <ListPreference
+            android:key="misound_dolby_ieq"
+            android:persistent="false"
+            android:title="@string/misound_dolby_ieq_title"
+            android:summary="%s"
+            android:entries="@array/misound_dolby_ieq_entries"
+            android:entryValues="@array/misound_dolby_ieq_values"
+            android:defaultValue="2" />
+
+        <SwitchPreferenceCompat
+            android:key="misound_dolby_dialog_enable"
+            android:persistent="false"
+            android:title="@string/misound_dolby_dialog_title"
+            android:summary="@string/misound_dolby_dialog_summary"
+            android:defaultValue="true" />
+
+        <SeekBarPreference
+            android:key="misound_dolby_dialog_amount"
+            android:persistent="false"
+            android:dependency="misound_dolby_dialog_enable"
+            android:title="@string/misound_dolby_dialog_amount_title"
+            android:max="16"
+            android:defaultValue="3" />
+
+        <SwitchPreferenceCompat
+            android:key="misound_dolby_volume_leveler"
+            android:persistent="false"
+            android:title="@string/misound_dolby_leveler_title"
+            android:summary="@string/misound_dolby_leveler_summary"
+            android:defaultValue="false" />
+
+        <SeekBarPreference
+            android:key="misound_dolby_volume_leveler_amount"
+            android:persistent="false"
+            android:dependency="misound_dolby_volume_leveler"
+            android:title="@string/misound_dolby_leveler_amount_title"
+            android:max="10"
+            android:defaultValue="4" />
+
+        <SwitchPreferenceCompat
+            android:key="misound_dolby_virtual_bass"
+            android:persistent="false"
+            android:title="@string/misound_dolby_virtual_bass_title"
+            android:summary="@string/misound_dolby_virtual_bass_summary"
+            android:defaultValue="true" />
+
+        <SwitchPreferenceCompat
+            android:key="misound_dolby_surround_virtualizer"
+            android:persistent="false"
+            android:title="@string/misound_dolby_virtualizer_title"
+            android:summary="@string/misound_dolby_virtualizer_summary"
+            android:defaultValue="false" />
 
     </PreferenceCategory>
 

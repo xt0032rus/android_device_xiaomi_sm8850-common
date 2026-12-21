@@ -58,7 +58,7 @@ class MiSoundConstants {
         const val ENGINE_SETTING_KEY = "misound_engine"
         const val ENGINE_BOSE_CLASSIC = 0
         const val ENGINE_BOSE_BALANCED = 1
-        const val DEFAULT_ENGINE = ENGINE_BOSE_BALANCED
+        const val DEFAULT_ENGINE = ENGINE_BOSE_CLASSIC
 
         const val SETTING_KEY = "misound_enabled"
         const val DEFAULT_ENABLED = 1
