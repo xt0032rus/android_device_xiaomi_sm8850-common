@@ -26,3 +26,4 @@ sys.displayfeature_hidl u:object_r:exported_system_prop:s0 exact bool
 ro.fota.oem u:object_r:exported_system_prop:s0 exact string
 ro.product.marketname u:object_r:build_prop:s0 exact string
 system_ext.novatek.dualdpu.state u:object_r:novatek_dualdpu_prop:s0 exact string
+system_ext.sensors.torch u:object_r:sensors_torch_prop:s0 exact string

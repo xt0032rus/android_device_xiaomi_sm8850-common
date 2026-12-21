@@ -335,6 +335,7 @@ PRODUCT_COPY_FILES += \
 
 # Parts
 PRODUCT_PACKAGES += XiaomiParts
+PRODUCT_PACKAGES += SensorsTorchMonitor
 
 # Radio init compatibility
 PRODUCT_COPY_FILES += \
