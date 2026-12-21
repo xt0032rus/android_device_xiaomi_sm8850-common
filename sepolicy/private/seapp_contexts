@@ -2,7 +2,8 @@
 user=system seinfo=platform isPrivApp=true name=com.xiaomi.settings domain=parts_app type=system_app_data_file levelFrom=all
 
 # VisDisplay (Novatek D2)
-user=system seinfo=platform isPrivApp=true name=com.xiaomi.visdisplay domain=novavis_app type=system_app_data_file levelFrom=all
 
 # ThermalScene
-user=system seinfo=platform isPrivApp=true name=com.xiaomi.thermalscene domain=thermalscene_app type=system_app_data_file levelFrom=all
+
+# ViPER4Android
+user=_app seinfo=viper name=com.llsl.viper4android domain=viper_app type=app_data_file levelFrom=all

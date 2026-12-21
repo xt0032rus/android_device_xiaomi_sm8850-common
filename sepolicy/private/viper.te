@@ -1,0 +1,10 @@
+type viper_app, domain, coredomain;
+app_domain(viper_app)
+untrusted_app_domain(viper_app)
+net_domain(viper_app)
+bluetooth_domain(viper_app)
+
+type viper_control_service, hal_service_type, service_manager_type;
+add_service(hal_audio_server, viper_control_service)
+allow viper_app viper_control_service:service_manager find;
+binder_call(viper_app, hal_audio_server)

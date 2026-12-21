@@ -11,6 +11,7 @@
     <string name="device_d2_summary">Улучшение изображения и профили приложений</string>
     <string name="device_touch_summary">Настройка частоты опроса сенсора</string>
     <string name="device_sound_summary">Звуковые профили и эквалайзер динамиков</string>
+    <string name="device_viper_summary">Эквалайзер, звуковые эффекты и профили устройств</string>
     <string name="device_charge_summary">Порог отключения зарядки по температуре</string>
     <string name="device_thermal_summary">Просмотр текущего автоматического режима</string>
 </resources>

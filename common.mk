@@ -22,6 +22,13 @@ $(call inherit-product, hardware/qcom-caf/common/common.mk)
 # Virtualization service
 $(call inherit-product, packages/modules/Virtualization/apex/product_packages.mk)
 
+# Select the shared effects configuration before the vendor fallback.
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/audio/audio_effects_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_canoe/audio_effects_config.xml
+
+PRODUCT_PACKAGES += ViPER4Android libv4a_aidl
+PRODUCT_SOONG_NAMESPACES += vendor/xiaomi/sm8850-common
+
 # Call the proprietary setup.
 $(call inherit-product, vendor/xiaomi/sm8850-common/sm8850-common-vendor.mk)
 
@@ -100,7 +107,6 @@ PRODUCT_COPY_FILES += \
     $(AUDIO_HAL_DIR)/mem_logger_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/mem_logger_config.xml \
     $(AUDIO_HAL_DIR)/microphone_characteristics.xml:$(TARGET_COPY_OUT_VENDOR)/etc/microphone_characteristics.xml \
     $(AUDIO_HAL_DIR)/vendor_audio_interfaces.xml:$(TARGET_COPY_OUT_VENDOR)/etc/vendor_audio_interfaces.xml \
-    $(LOCAL_PATH)/configs/audio/audio_effects_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_canoe/audio_effects_config.xml \
     $(LOCAL_PATH)/configs/audio/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_canoe/audio_policy_configuration.xml
 
 PRODUCT_COPY_FILES += \
@@ -326,8 +332,6 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/fstab.qcom:$(TARGET_COPY_OUT_VENDOR_RAMDISK)/first_stage_ramdisk/fstab.qcom
 
-# MiSound
-PRODUCT_PACKAGES += XiaomiMiSound
 
 # Parts
 PRODUCT_PACKAGES += XiaomiParts
@@ -400,14 +404,12 @@ ifeq ($(TARGET_USES_NOVATEK_VISDISPLAY),true)
 PRODUCT_PACKAGES += \
     vendor.novatek.hardware.visdisplaysrv-service \
     vendor.qti.hardware.display.config-V12-ndk.vendor \
-    d2_qservice_ctl \
-    VisDisplay
+    d2_qservice_ctl
 endif
 
 # Thermal
 PRODUCT_PACKAGES += \
-    android.hardware.thermal-service.qti \
-    ThermalScene
+    android.hardware.thermal-service.qti
 
 # Touchfeature
 $(call soong_config_set,xiaomi,disable_touchfeature_aidl,true)

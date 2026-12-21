@@ -11,6 +11,8 @@
     <string name="device_d2_summary">Enhancement presets and per-app profiles</string>
     <string name="device_touch_summary">Adjust touch sampling and report rates</string>
     <string name="device_sound_summary">Sound profiles and speaker equalizer</string>
+    <string name="device_viper_title" translatable="false">ViPER4Android</string>
+    <string name="device_viper_summary">Equalizer, audio effects and device presets</string>
     <string name="device_charge_summary">Set the charging temperature cutoff</string>
     <string name="device_thermal_summary">View the active automatic thermal scene</string>
 </resources>

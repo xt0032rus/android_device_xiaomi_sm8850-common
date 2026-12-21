@@ -38,7 +38,7 @@ class DeviceSettingsFragment : PreferenceFragmentCompat() {
         preferenceScreen.removeAll()
         val display = group(R.string.device_display_group)
         addPage(display, R.string.device_visdisplay_title, R.string.device_d2_summary,
-            R.drawable.device_display, "com.xiaomi.visdisplay",
+            R.drawable.device_display, requireContext().packageName,
             "com.xiaomi.visdisplay.VisDisplaySettingsActivity")
         addPage(display, R.string.touch_title, R.string.device_touch_summary,
             R.drawable.device_touch, requireContext().packageName, TouchSettingsActivity::class.java.name)
@@ -46,12 +46,15 @@ class DeviceSettingsFragment : PreferenceFragmentCompat() {
         val sound = group(R.string.device_sound_group)
         addPage(sound, R.string.misound_title, R.string.device_sound_summary,
             R.drawable.device_sound, requireContext().packageName, MiSoundSettingsActivity::class.java.name)
+        addPage(sound, R.string.device_viper_title, R.string.device_viper_summary,
+            R.drawable.device_viper, "com.llsl.viper4android",
+            "com.llsl.viper4android.ui.MainActivity")
 
         val power = group(R.string.device_power_group)
         addPage(power, R.string.charging_temp_cutoff_title, R.string.device_charge_summary,
             R.drawable.device_charge, requireContext().packageName, ChargingSettingsActivity::class.java.name)
         addPage(power, R.string.device_thermal_title, R.string.device_thermal_summary,
-            R.drawable.device_thermal, "com.xiaomi.thermalscene",
+            R.drawable.device_thermal, requireContext().packageName,
             "com.xiaomi.thermalscene.ThermalSettingsActivity")
     }
 

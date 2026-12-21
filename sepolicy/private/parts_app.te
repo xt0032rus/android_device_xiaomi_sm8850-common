@@ -17,3 +17,25 @@ allow parts_app sysfs:dir search;
 allow parts_app system_app_data_file:dir create_dir_perms;
 allow parts_app system_app_data_file:file create_file_perms;
 allow parts_app system_app_data_file:lnk_file create_file_perms;
+
+allow parts_app activity_service:service_manager find;
+allow parts_app activity_task_service:service_manager find;
+allow parts_app app_api_service:service_manager find;
+allow parts_app system_api_service:service_manager find;
+allow parts_app display_service:service_manager find;
+allow parts_app surfaceflinger_service:service_manager find;
+allow parts_app window_service:service_manager find;
+allow parts_app hal_visdisplaysrv_service:service_manager find;
+binder_call(parts_app, hal_visdisplaysrv_default)
+binder_call(parts_app, surfaceflinger)
+set_prop(parts_app, novatek_dualdpu_prop)
+allow parts_app system_app_data_file:dir create_dir_perms;
+allow parts_app system_app_data_file:file create_file_perms;
+allow parts_app system_app_data_file:lnk_file create_file_perms;
+allow parts_app app_api_service:service_manager find;
+allow parts_app system_api_service:service_manager find;
+allow parts_app system_app_data_file:dir create_dir_perms;
+allow parts_app system_app_data_file:file create_file_perms;
+allow parts_app sysfs:dir search;
+allow parts_app sysfs_thermal:dir search;
+allow parts_app sysfs_thermal:file rw_file_perms;

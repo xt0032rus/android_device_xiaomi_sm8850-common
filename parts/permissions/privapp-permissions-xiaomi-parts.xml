@@ -1,7 +1,7 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <permissions>
     <privapp-permissions package="com.xiaomi.settings">
         <permission name="android.permission.MODIFY_PHONE_STATE" />
         <permission name="android.permission.READ_PRIVILEGED_PHONE_STATE" />
-    </privapp-permissions>
+    <permission name="android.permission.MANAGE_ACTIVITY_TASKS" /><permission name="android.permission.OVERRIDE_COMPAT_CHANGE_CONFIG_ON_RELEASE_BUILD" /><permission name="android.permission.WRITE_SECURE_SETTINGS" /><permission name="android.permission.MODIFY_AUDIO_ROUTING" /></privapp-permissions>
 </permissions>
