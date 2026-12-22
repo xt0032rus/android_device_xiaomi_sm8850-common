@@ -7,7 +7,10 @@
 package com.nullcode.misound.xiaomi
 import com.xiaomi.settings.R
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.database.ContentObserver
 import android.hardware.display.DisplayManager
 import android.media.AudioDeviceCallback
@@ -61,6 +64,7 @@ internal class MiSoundEqController private constructor(private val context: Cont
     private var displayListener: DisplayManager.DisplayListener? = null
     private var deviceCallback: AudioDeviceCallback? = null
     private var playbackCallback: AudioManager.AudioPlaybackCallback? = null
+    private var volumeReceiver: BroadcastReceiver? = null
     private var registered = false
     private var lastPhys = -1
     private var lastProfile: String? = null
@@ -96,6 +100,23 @@ internal class MiSoundEqController private constructor(private val context: Cont
     private fun registerCallbacks() {
         if (registered) return
         val resolver = context.contentResolver
+
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                val stream = intent.getIntExtra(AudioManager.EXTRA_VOLUME_STREAM_TYPE, -1)
+                if ((stream == -1 || stream == AudioManager.STREAM_MUSIC) &&
+                    VolumeEqProfiles.enabled(context.contentResolver)
+                ) {
+                    applyEq()
+                }
+            }
+        }
+        val volumeFilter = IntentFilter().apply {
+            addAction(AudioManager.VOLUME_CHANGED_ACTION)
+            addAction(AudioManager.STREAM_MUTE_CHANGED_ACTION)
+        }
+        context.registerReceiver(receiver, volumeFilter, null, handler, Context.RECEIVER_NOT_EXPORTED)
+        volumeReceiver = receiver
 
         val autoSuspendUri = Settings.System.getUriFor(SETTING_KEY_EQ_AUTO_SUSPEND)
         val observer = object : ContentObserver(handler) {
@@ -166,6 +187,8 @@ internal class MiSoundEqController private constructor(private val context: Cont
             context.contentResolver.unregisterContentObserver(observer)
         }
         settingsObserver = null
+        volumeReceiver?.let { context.unregisterReceiver(it) }
+        volumeReceiver = null
         deviceCallback?.let { audioManager.unregisterAudioDeviceCallback(it) }
         deviceCallback = null
         playbackCallback?.let { audioManager.unregisterAudioPlaybackCallback(it) }
@@ -313,6 +336,8 @@ internal class MiSoundEqController private constructor(private val context: Cont
         // and every route switch rewrites the route keys, which trigger this
         // observer anyway.
         private val OBSERVED_KEYS = arrayOf(
+            VolumeEqProfiles.ENABLED,
+            *VolumeEqProfiles.observedKeys().toTypedArray(),
             SETTING_KEY_EQ_ENABLED,
             SETTING_KEY_EQ_APPLY_EAR,
             SETTING_KEY_EQ_APPLY_BOTTOM,

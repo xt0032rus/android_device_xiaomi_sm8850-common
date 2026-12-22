@@ -128,4 +128,11 @@
     <!-- Availability messages -->
     <string name="bypass_charging_plug_in">Plug in charger</string>
     <string name="bypass_charging_low_battery">Battery too low</string>
+    <string name="eq_volume_profiles_title">Volume profiles</string>
+    <string name="eq_volume_profiles_summary">Use separate EQ settings for built-in speakers by media volume. Unset profiles use the base EQ.</string>
+    <string name="eq_volume_profiles_edit">Edit volume profiles</string>
+    <string name="eq_volume_low">Low (0–33%)</string>
+    <string name="eq_volume_medium">Medium (34–66%)</string>
+    <string name="eq_volume_high">High (67–100%)</string>
+    <string name="eq_volume_reset">Reset to base</string>
 </resources>

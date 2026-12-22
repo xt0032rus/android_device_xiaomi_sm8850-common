@@ -268,6 +268,8 @@ internal class MiSoundController private constructor(
                 SETTING_KEY_DOLBY_VOLUME_LEVELER_AMOUNT,
                 SETTING_KEY_DOLBY_VIRTUAL_BASS,
                 SETTING_KEY_DOLBY_SURROUND_VIRTUALIZER,
+                VolumeEqProfiles.ENABLED,
+                *VolumeEqProfiles.observedKeys().toTypedArray(),
                 SETTING_KEY_EQ_ENABLED,
                 SETTING_KEY_EQ_APPLY_BACK,
                 SETTING_KEY_EQ_PREAMP_BACK,
@@ -628,10 +630,13 @@ internal class MiSoundController private constructor(
         val base = dolbyBaseAobs[tuning] ?: return false
         val eq = EqSettings(context.contentResolver)
         val subActive = eq.enabled && eq.applyBack
+        val volumeProfile = if (subActive) {
+            VolumeEqProfiles.active(context.contentResolver, audioManager, 2)
+        } else null
         val desiredSubEq = SubEqState(
             active = subActive,
-            preamp = if (subActive) eq.preampOf(2) else 0f,
-            gains = if (subActive) eq.gainsOf(2).toList() else emptyList(),
+            preamp = if (subActive) volumeProfile?.preamp ?: eq.preampOf(2) else 0f,
+            gains = if (subActive) (volumeProfile?.gains ?: eq.gainsOf(2)).toList() else emptyList(),
         )
         if (force || lastDolbySubEq != desiredSubEq) {
             if (subActive) {

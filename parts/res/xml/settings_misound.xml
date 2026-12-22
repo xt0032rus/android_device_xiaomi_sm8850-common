@@ -192,6 +192,16 @@
             android:title="@string/eq_edit_back" />
 
         <SwitchPreferenceCompat
+            android:key="misound_eq_volume_profiles_enabled"
+            android:persistent="false"
+            android:title="@string/eq_volume_profiles_title"
+            android:summary="@string/eq_volume_profiles_summary" />
+
+        <Preference
+            android:key="misound_eq_volume_profiles_edit"
+            android:title="@string/eq_volume_profiles_edit" />
+
+        <SwitchPreferenceCompat
             android:key="misound_eq_auto_rotate"
             android:persistent="false"
             android:title="@string/eq_auto_rotate_title"

@@ -8,6 +8,7 @@ package com.nullcode.misound.xiaomi
 
 import android.content.Context
 import android.hardware.display.DisplayManager
+import android.media.AudioManager
 import android.media.audiofx.DynamicsProcessing
 import android.util.Log
 import android.view.Display
@@ -78,8 +79,19 @@ internal object MiSoundEqEngine {
         val earPhys = physicalChannel(null, s, 0)
         val botPhys = 1 - earPhys
         val arr = arrayOfNulls<Prof>(2)
-        if (s.applyEarpiece) arr[earPhys] = Prof(s.preampOf(0), EqBands.interpolate(s.gainsOf(0)))
-        if (s.applyBottom) arr[botPhys] = Prof(s.preampOf(1), EqBands.interpolate(s.gainsOf(1)))
+        fun profile(speaker: Int): Prof {
+            val context = appContext
+            val audio = context?.getSystemService(AudioManager::class.java)
+            val override = if (context != null && audio != null && s.profileId.isEmpty()) {
+                VolumeEqProfiles.active(context.contentResolver, audio, speaker)
+            } else null
+            return Prof(
+                override?.preamp ?: s.preampOf(speaker),
+                EqBands.interpolate(override?.gains ?: s.gainsOf(speaker)),
+            )
+        }
+        if (s.applyEarpiece) arr[earPhys] = profile(0)
+        if (s.applyBottom) arr[botPhys] = profile(1)
         chanProf = arr
     }
 

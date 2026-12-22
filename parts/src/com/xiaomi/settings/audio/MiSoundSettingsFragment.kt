@@ -21,6 +21,7 @@ import androidx.preference.SwitchPreferenceCompat
 import androidx.preference.TwoStatePreference
 import com.android.settingslib.widget.SettingsBasePreferenceFragment
 import androidx.appcompat.app.AlertDialog
+import com.nullcode.misound.xiaomi.VolumeEqProfiles
 import com.xiaomi.settings.R
 import java.util.Locale
 
@@ -157,6 +158,17 @@ class MiSoundSettingsFragment :
             }
         }
 
+        findPreference<SwitchPreferenceCompat>(VolumeEqProfiles.ENABLED)?.apply {
+            isChecked = VolumeEqProfiles.enabled(requireContext().contentResolver)
+            onPreferenceChangeListener = this@MiSoundSettingsFragment
+        }
+        findPreference<Preference>("misound_eq_volume_profiles_edit")?.apply {
+            onPreferenceClickListener = Preference.OnPreferenceClickListener {
+                showVolumeProfiles()
+                true
+            }
+        }
+
         refreshEngineVisibility()
     }
 
@@ -274,6 +286,13 @@ class MiSoundSettingsFragment :
                 isVisible = eqEnabled
                 isEnabled = if (key == EQ_OUTPUT_KEY || key == EQ_AUTO_SUSPEND_KEY) known else childrenEnabled
             }
+        }
+        findPreference<SwitchPreferenceCompat>(VolumeEqProfiles.ENABLED)?.apply {
+            isVisible = eqEnabled && !external && known
+            isChecked = VolumeEqProfiles.enabled(resolver)
+        }
+        findPreference<Preference>("misound_eq_volume_profiles_edit")?.apply {
+            isVisible = eqEnabled && !external && known && VolumeEqProfiles.enabled(resolver)
         }
         findPreference<Preference>(EQ_FORGET_OUTPUT_KEY)?.isVisible = eqEnabled && external && known
 
@@ -432,6 +451,49 @@ class MiSoundSettingsFragment :
             .show()
     }
 
+    private fun showVolumeProfiles() {
+        val labels = arrayOf(
+            getString(R.string.eq_volume_low),
+            getString(R.string.eq_volume_medium),
+            getString(R.string.eq_volume_high),
+        )
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.eq_volume_profiles_edit)
+            .setItems(labels) { _, slot -> showVolumeSpeakers(slot, labels[slot]) }
+            .show()
+    }
+
+    private fun showVolumeSpeakers(slot: Int, title: String) {
+        val resolver = requireContext().contentResolver
+        val base = EqSettings(resolver)
+        val speakers = mutableListOf(0, 1)
+        if (base.applyBack && getSystemInt(ENGINE_SETTING_KEY, DEFAULT_ENGINE) == 0) speakers.add(2)
+        val labels = speakers.map {
+            getString(when (it) {
+                0 -> R.string.eq_edit_earpiece
+                1 -> R.string.eq_edit_bottom
+                else -> R.string.eq_edit_back
+            })
+        }.toTypedArray()
+        AlertDialog.Builder(requireContext())
+            .setTitle(title)
+            .setItems(labels) { _, index ->
+                val speaker = speakers[index]
+                val saved = VolumeEqProfiles.read(resolver, slot, speaker)
+                val dialog = EqBandEditDialog.newInstance(
+                    3 + slot * 3 + speaker,
+                    saved?.preamp ?: base.preampOf(speaker),
+                    saved?.gains ?: base.gainsOf(speaker),
+                )
+                dialog.setTargetFragment(this, 0)
+                dialog.show(parentFragmentManager, "volume_eq_${slot}_${speaker}")
+            }
+            .setNeutralButton(R.string.eq_volume_reset) { _, _ ->
+                VolumeEqProfiles.clear(resolver, slot)
+            }
+            .show()
+    }
+
     private fun showEqEditor(spk: Int) {
         val s = eqSettings
         val dialog = EqBandEditDialog.newInstance(spk, s.preampOf(spk), s.gainsOf(spk))
@@ -440,16 +502,21 @@ class MiSoundSettingsFragment :
     }
 
     override fun onEqProfileLiveUpdate(speaker: Int, preamp: Float, gains: FloatArray) {
-        eqSettings.setProfile(speaker, preamp, gains)
+        if (speaker < 3) eqSettings.setProfile(speaker, preamp, gains)
     }
 
     override fun onEqProfileCommitted(speaker: Int, preamp: Float, gains: FloatArray) {
-        eqSettings.setProfile(speaker, preamp, gains)
+        if (speaker < 3) {
+            eqSettings.setProfile(speaker, preamp, gains)
+        } else {
+            val index = speaker - 3
+            VolumeEqProfiles.write(requireContext().contentResolver, index / 3, index % 3, preamp, gains)
+        }
         refreshOutputState()
     }
 
     override fun onEqProfileCancelled(speaker: Int, originalPreamp: Float, originalGains: FloatArray) {
-        eqSettings.setProfile(speaker, originalPreamp, originalGains)
+        if (speaker < 3) eqSettings.setProfile(speaker, originalPreamp, originalGains)
         refreshOutputState()
     }
 
@@ -501,6 +568,10 @@ class MiSoundSettingsFragment :
                 val amount = newValue as Int
                 Log.d(TAG, "${preference.key} -> $amount")
                 putSystemInt(preference.key, amount)
+            }
+            VolumeEqProfiles.ENABLED -> {
+                VolumeEqProfiles.setEnabled(requireContext().contentResolver, newValue as Boolean)
+                refreshOutputState()
             }
             EQ_ENABLED_KEY -> {
                 val s = eqSettings

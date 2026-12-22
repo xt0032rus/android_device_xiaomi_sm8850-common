@@ -126,4 +126,11 @@
     <!-- Подсказки при недоступности -->
     <string name="bypass_charging_plug_in">Подключите зарядное устройство</string>
     <string name="bypass_charging_low_battery">Слишком низкий уровень заряда</string>
+    <string name="eq_volume_profiles_title">Профили по громкости</string>
+    <string name="eq_volume_profiles_summary">Отдельный эквалайзер для встроенных динамиков по громкости. Без сохранённого профиля используется основной.</string>
+    <string name="eq_volume_profiles_edit">Настроить профили громкости</string>
+    <string name="eq_volume_low">Низкая (0–33%)</string>
+    <string name="eq_volume_medium">Средняя (34–66%)</string>
+    <string name="eq_volume_high">Высокая (67–100%)</string>
+    <string name="eq_volume_reset">Сбросить к основному</string>
 </resources>
