@@ -4,9 +4,11 @@
 
 package com.xiaomi.settings
 
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragmentCompat
@@ -15,6 +17,8 @@ import com.android.settingslib.collapsingtoolbar.R as SettingsLibR
 import com.xiaomi.settings.audio.MiSoundSettingsActivity
 import com.xiaomi.settings.battery.ChargingSettingsActivity
 import com.xiaomi.settings.touch.TouchSettingsActivity
+import com.xiaomi.thermalscene.ThermalSettingsActivity
+import com.xiaomi.visdisplay.VisDisplaySettingsActivity
 
 class DeviceSettingsActivity : CollapsingToolbarBaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,7 +43,7 @@ class DeviceSettingsFragment : PreferenceFragmentCompat() {
         val display = group(R.string.device_display_group)
         addPage(display, R.string.device_visdisplay_title, R.string.device_d2_summary,
             R.drawable.device_display, requireContext().packageName,
-            "com.xiaomi.visdisplay.VisDisplaySettingsActivity")
+            VisDisplaySettingsActivity::class.java.name)
         addPage(display, R.string.touch_title, R.string.device_touch_summary,
             R.drawable.device_touch, requireContext().packageName, TouchSettingsActivity::class.java.name)
 
@@ -55,7 +59,7 @@ class DeviceSettingsFragment : PreferenceFragmentCompat() {
             R.drawable.device_charge, requireContext().packageName, ChargingSettingsActivity::class.java.name)
         addPage(power, R.string.device_thermal_title, R.string.device_thermal_summary,
             R.drawable.device_thermal, requireContext().packageName,
-            "com.xiaomi.thermalscene.ThermalSettingsActivity")
+            ThermalSettingsActivity::class.java.name)
     }
 
     private fun group(title: Int): PreferenceCategory =
@@ -70,13 +74,23 @@ class DeviceSettingsFragment : PreferenceFragmentCompat() {
         packageName: String, className: String,
     ) {
         val intent = Intent().setComponent(ComponentName(packageName, className))
-        if (intent.resolveActivity(requireContext().packageManager) == null) return
+        val context = requireContext()
+        if (context.packageManager.resolveActivity(intent, 0) == null) return
         group.addPreference(Preference(requireContext()).apply {
             setTitle(title)
             setSummary(summary)
             setIcon(icon)
             isIconSpaceReserved = true
-            this.intent = intent
+            setOnPreferenceClickListener {
+                try {
+                    context.startActivity(intent)
+                } catch (e: ActivityNotFoundException) {
+                    Log.w("DeviceSettings", "Activity unavailable: ${intent.component}", e)
+                } catch (e: SecurityException) {
+                    Log.w("DeviceSettings", "Activity access denied: ${intent.component}", e)
+                }
+                true
+            }
         })
     }
 }
