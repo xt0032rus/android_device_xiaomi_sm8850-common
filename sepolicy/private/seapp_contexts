@@ -6,5 +6,5 @@ user=system seinfo=platform isPrivApp=true name=com.xiaomi.settings domain=parts
 # ThermalScene
 
 # ViPER4Android
-user=_app seinfo=viper name=com.llsl.viper4android domain=viper_app type=app_data_file levelFrom=all
+user=_app seinfo=platform isPrivApp=true name=com.llsl.viper4android domain=viper_app type=app_data_file levelFrom=all
 user=system seinfo=platform isPrivApp=true name=org.lineageos.sensors.torchmonitor domain=sensors_torch_monitor_app type=system_app_data_file levelFrom=all
