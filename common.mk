@@ -26,7 +26,7 @@ $(call inherit-product, packages/modules/Virtualization/apex/product_packages.mk
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/audio/audio_effects_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_canoe/audio_effects_config.xml
 
-PRODUCT_PACKAGES += ViPER4Android libv4a_aidl
+PRODUCT_PACKAGES += ViPER4Android ViPER4AndroidRussianOverlay libv4a_aidl
 PRODUCT_SOONG_NAMESPACES += vendor/xiaomi/sm8850-common
 
 # Call the proprietary setup.

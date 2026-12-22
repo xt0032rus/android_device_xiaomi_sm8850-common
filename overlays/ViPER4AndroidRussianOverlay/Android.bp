@@ -1,0 +1,9 @@
+//
+// SPDX-License-Identifier: GPL-3.0-only
+//
+
+runtime_resource_overlay {
+    name: "ViPER4AndroidRussianOverlay",
+    sdk_version: "current",
+    product_specific: true,
+}
