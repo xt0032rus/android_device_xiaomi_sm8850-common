@@ -2,3 +2,4 @@
 allow parts_app vendor_sysfs_xm_power:dir search;
 allow parts_app vendor_sysfs_xm_power:lnk_file read;
 allow parts_app vendor_sysfs_mca_charge_cutoff:file { getattr open read write };
+get_prop(parts_app, vendor_novatek_dualdpu_ack_prop)
