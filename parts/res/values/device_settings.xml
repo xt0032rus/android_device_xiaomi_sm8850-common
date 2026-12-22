@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <resources>
     <string name="device_settings_title">Device settings</string>
-    <string name="device_settings_summary">Display, touch, MiSound and temperature</string>
+    <string name="device_settings_summary">Display, touch, sound and temperature</string>
     <string name="device_visdisplay_title">D2 Display</string>
     <string name="device_thermal_title">Thermal scenes</string>
     <string name="device_display_group">Display and touch</string>
@@ -12,6 +12,8 @@
     <string name="device_touch_summary">Adjust touch sampling and report rates</string>
     <string name="device_sound_summary">Sound profiles and speaker equalizer</string>
     <string name="device_viper_title" translatable="false">ViPER4Android</string>
+    <string name="device_dolby_title" translatable="false">Dolby Atmos</string>
+    <string name="device_dolby_summary">Dolby audio profiles and effects</string>
     <string name="device_viper_summary">Equalizer, audio effects and device presets</string>
     <string name="device_charge_summary">Set the charging temperature cutoff</string>
     <string name="device_thermal_summary">View the active automatic thermal scene</string>

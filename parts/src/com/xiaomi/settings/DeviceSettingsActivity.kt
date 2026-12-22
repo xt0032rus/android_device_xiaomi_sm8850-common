@@ -53,6 +53,8 @@ class DeviceSettingsFragment : PreferenceFragmentCompat() {
         addPage(sound, R.string.device_viper_title, R.string.device_viper_summary,
             R.drawable.device_viper, "com.llsl.viper4android",
             "com.llsl.viper4android.ui.MainActivity")
+        addPage(sound, R.string.device_dolby_title, R.string.device_dolby_summary,
+            R.drawable.device_sound, "org.lunaris.dolby", "org.lunaris.dolby.ui.DolbyActivity")
 
         val power = group(R.string.device_power_group)
         addPage(power, R.string.charging_temp_cutoff_title, R.string.device_charge_summary,

@@ -18,6 +18,7 @@
 
     <queries>
         <package android:name="com.llsl.viper4android" />
+        <package android:name="org.lunaris.dolby" />
         <package android:name="com.xiaomi.visdisplay" />
         <package android:name="com.xiaomi.thermalscene" />
     </queries>
@@ -32,6 +33,9 @@
             <meta-data android:name="com.android.settings.title" android:resource="@string/device_settings_title" />
             <meta-data android:name="com.android.settings.icon" android:resource="@drawable/device_settings_icon" />
             <meta-data android:name="com.android.settings.keyhint" android:value="xiaomi_device_settings" />
+            <meta-data android:name="com.android.settings.group_key" android:value="top_level_support_category" />
+            <meta-data android:name="com.android.settings.order" android:value="-30" />
+            <meta-data android:name="com.android.settings.icon_color_scheme" android:value="green" />
             <meta-data android:name="com.android.settings.summary" android:value="@string/device_settings_summary" />
         </activity>
 
