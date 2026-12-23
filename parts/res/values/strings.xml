@@ -41,6 +41,8 @@
     <string name="misound_engine_title">Sound engine</string>
     <string name="misound_engine_classic">Bose Classic (Dolby 2.1)</string>
     <string name="misound_engine_balanced">Bose Balanced (MiSound)</string>
+    <string name="misound_engine_dolby_viper">Dolby 2.1 + ViPER</string>
+    <string name="misound_engine_viper" translatable="false">ViPER</string>
     <string name="misound_mode_off">Default</string>
     <string name="misound_mode_intelligent">Bass Boost</string>
     <string name="misound_mode_standard">Clear Voice</string>
@@ -135,4 +137,8 @@
     <string name="eq_volume_medium">Medium (34–66%)</string>
     <string name="eq_volume_high">High (67–100%)</string>
     <string name="eq_volume_reset">Reset to base</string>
+    <string name="dolby_auto_scene_title">Automatic audio scenes</string>
+    <string name="dolby_auto_scene_summary">Select a Dolby profile based on the playing app. Overrides the manual mode while enabled.</string>
+    <string name="dolby_spatial_title">Spatial audio</string>
+    <string name="dolby_spatial_summary">Enable Android Spatializer for built-in speakers when Dolby is active, if supported</string>
 </resources>

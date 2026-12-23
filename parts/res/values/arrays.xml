@@ -8,11 +8,15 @@
     <string-array name="misound_engine_entries" translatable="false">
         <item>@string/misound_engine_classic</item>
         <item>@string/misound_engine_balanced</item>
+        <item>@string/misound_engine_dolby_viper</item>
+        <item>@string/misound_engine_viper</item>
     </string-array>
 
     <string-array name="misound_engine_values" translatable="false">
         <item>0</item>
         <item>1</item>
+        <item>2</item>
+        <item>3</item>
     </string-array>
 
     <!-- MiSound / Bose mode picker entries -->

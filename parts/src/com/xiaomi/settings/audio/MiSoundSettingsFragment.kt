@@ -6,6 +6,7 @@
 package com.xiaomi.settings.audio
 
 import android.database.ContentObserver
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -96,6 +97,12 @@ class MiSoundSettingsFragment :
 
         // Master & Bose 2.1
         bindSwitch(SETTING_KEY, DEFAULT_ENABLED)
+        if (Build.DEVICE != "myron") {
+            findPreference<ListPreference>(ENGINE_SETTING_KEY)?.apply {
+                entries = entries.take(2).toTypedArray()
+                entryValues = entryValues.take(2).toTypedArray()
+            }
+        }
         bindList(ENGINE_SETTING_KEY, DEFAULT_ENGINE)
         bindList(MODE_SETTING_KEY, DEFAULT_MODE)
 
@@ -111,6 +118,10 @@ class MiSoundSettingsFragment :
         }
 
         // Dolby DAP (Bose Classic)
+        bindSwitch("misound_dolby_spatial", 0)
+        findPreference<Preference>("misound_dolby_spatial")?.isVisible = Build.DEVICE == "myron"
+        bindSwitch("misound_dolby_auto_scene", 0)
+        findPreference<Preference>("misound_dolby_auto_scene")?.isVisible = Build.DEVICE == "myron"
         bindList(DOLBY_IEQ_KEY, 2)
         bindSwitch(DOLBY_DIALOG_ENABLE_KEY, 1)
         bindSeekBar(DOLBY_DIALOG_AMOUNT_KEY, 3)
@@ -202,10 +213,14 @@ class MiSoundSettingsFragment :
         val engine = engineOverride ?: getSystemInt(ENGINE_SETTING_KEY, DEFAULT_ENGINE)
 
         findPreference<PreferenceCategory>(CAT_BOSE_AUDIO)?.isEnabled = masterEnabled
-        findPreference<PreferenceCategory>(CAT_GRAPHIC_EQ)?.isEnabled = masterEnabled
-        findPreference<PreferenceCategory>(CAT_DOLBY_TUNING)?.apply {
-            isVisible = engine == 0
+        findPreference<PreferenceCategory>(CAT_GRAPHIC_EQ)?.apply {
+            isVisible = Build.DEVICE != "myron" || engine == 1
             isEnabled = masterEnabled
+        }
+        findPreference<PreferenceCategory>(CAT_DOLBY_TUNING)?.apply {
+            val active = masterEnabled && (engine == 0 || engine == 2)
+            isVisible = Build.DEVICE != "myron" && (engine == 0 || engine == 2)
+            isEnabled = active
         }
         findPreference<PreferenceCategory>(CAT_MISOUND_TUNING)?.apply {
             isVisible = engine == 1
@@ -224,16 +239,16 @@ class MiSoundSettingsFragment :
         val external = RouteProfilesUi.isExternal(resolver)
         val eqEnabled = eqSettings.enabled
         val backVisible = eqEnabled && !external
-        val dolbyActive = masterEnabled && engine == 0
+        val dolbyActive = masterEnabled && (engine == 0 || engine == 2)
         val backEnabled = known && eqEnabled && dolbyActive
 
         findPreference<SwitchPreferenceCompat>(EQ_APPLY_BACK_KEY)?.apply {
-            isVisible = backVisible
+            isVisible = backVisible && Build.DEVICE != "myron"
             isEnabled = backEnabled
             setSummary(if (dolbyActive) R.string.eq_apply_back_summary else R.string.eq_apply_back_requires_dolby)
         }
         findPreference<Preference>(EQ_EDIT_BACK_KEY)?.apply {
-            isVisible = backVisible
+            isVisible = backVisible && Build.DEVICE != "myron"
             isEnabled = backEnabled
         }
     }
@@ -467,7 +482,8 @@ class MiSoundSettingsFragment :
         val resolver = requireContext().contentResolver
         val base = EqSettings(resolver)
         val speakers = mutableListOf(0, 1)
-        if (base.applyBack && getSystemInt(ENGINE_SETTING_KEY, DEFAULT_ENGINE) == 0) speakers.add(2)
+        if (Build.DEVICE != "myron" && base.applyBack &&
+            getSystemInt(ENGINE_SETTING_KEY, DEFAULT_ENGINE) in listOf(0, 2)) speakers.add(2)
         val labels = speakers.map {
             getString(when (it) {
                 0 -> R.string.eq_edit_earpiece
@@ -555,6 +571,8 @@ class MiSoundSettingsFragment :
                 }
             }
             GEQ_ENABLED_KEY,
+            "misound_dolby_auto_scene",
+            "misound_dolby_spatial",
             DOLBY_DIALOG_ENABLE_KEY,
             DOLBY_LEVELER_ENABLE_KEY,
             DOLBY_VIRTUAL_BASS_KEY,

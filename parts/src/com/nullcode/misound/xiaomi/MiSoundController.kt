@@ -18,6 +18,7 @@ import android.media.AudioManager
 import android.media.AudioManager.AudioPlaybackCallback
 import android.media.AudioPlaybackConfiguration
 import android.media.AudioSystem
+import android.media.Spatializer
 import android.media.audiofx.AudioEffect
 import android.os.Handler
 import android.os.HandlerThread
@@ -42,6 +43,8 @@ import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.DEFAULT_MODE
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.EFFECT_PRIORITY
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.ENGINE_BOSE_BALANCED
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.ENGINE_BOSE_CLASSIC
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.ENGINE_DOLBY_VIPER
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.ENGINE_VIPER_ONLY
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.ENGINE_SETTING_KEY
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.MISOUND_PARAM_3DSURROUND
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.MISOUND_PARAM_EFFECT_ENABLE
@@ -85,6 +88,17 @@ import kotlin.math.roundToInt
  * `audioserver` restarts, avoiding `EffectImpl::close()` churn and control wars
  * with equal-priority session-0 clients.
  */
+private const val ENGINE_PROPERTY = "persist.sys.xiaomi.audio_engine"
+// AudioFlinger rejects both Dolby and ViPER while the master switch is off.
+private const val ENGINE_OFF = 4
+
+private class ManagedViperEffect : android.media.audiofx.AudioEffect(
+    java.util.UUID.fromString("7261676f-6d75-7369-6364-28e2fd3ac39e"),
+    java.util.UUID.fromString("90380da3-8536-4744-a6a3-5731970e640f"),
+    // The ViPER app uses priority 0. The engine selector owns global enablement.
+    1, 0,
+)
+
 internal class MiSoundController private constructor(
     private val context: Context,
 ) {
@@ -150,6 +164,31 @@ internal class MiSoundController private constructor(
 
     private var serverAvailable = true
     private var callbacksRegistered = false
+    private var spatialOwned = false
+    private var spatialListenerRegistered = false
+    private val spatializer by lazy { audioManager.spatializer }
+    private val spatialListener = object : Spatializer.OnSpatializerStateChangedListener {
+        override fun onSpatializerEnabledChanged(spatializer: Spatializer, enabled: Boolean) {}
+        override fun onSpatializerAvailableChanged(spatializer: Spatializer, available: Boolean) {
+            scheduleApply()
+        }
+    }
+
+    private fun updateSpatial(requested: Boolean) {
+        try {
+            if (requested && spatializer.isAvailable) {
+                if (!spatializer.isEnabled && !spatialOwned) {
+                    spatializer.setEnabled(true)
+                    spatialOwned = true
+                }
+            } else if (spatialOwned) {
+                spatializer.setEnabled(false)
+                spatialOwned = false
+            }
+        } catch (error: RuntimeException) {
+            Log.w(TAG, "Spatializer update failed", error)
+        }
+    }
     private var settingsObserver: ContentObserver? = null
 
     private var lastDolbyProfile: Int? = null
@@ -164,12 +203,34 @@ internal class MiSoundController private constructor(
     private var lastMiSoundGeq: GeqState? = null
 
     private val nativeParamWrites = mutableMapOf<String, String>()
+    private val failedNativeParamWrites = mutableMapOf<String, Pair<String, Long>>()
 
     private var retryCount = 0
     private var nextRetryUptime = 0L
 
     private val applyTask = Runnable { applyStateOnWorker() }
     private val subEqReapplyTask = Runnable { reapplySubEqOnWorker() }
+    private val policy = BosePolicyClient { worker.post { scheduleApply() } }
+
+    private fun automaticScene(config: AudioConfig): Int? {
+        if (!boseEnabled || config.engine !in listOf(ENGINE_BOSE_CLASSIC, ENGINE_DOLBY_VIPER) ||
+            readInt(AUTO_SCENE_KEY, 0) != 1
+        ) {
+            policy.close()
+            return null
+        }
+        return try {
+            policy.snapshot().profile.takeIf { it in 0..6 } ?: 1
+        } catch (error: Exception) {
+            // Keep the manual profile usable if the policy service is unavailable.
+            Log.w(TAG, "Bose policy unavailable; using manual mode", error)
+            worker.removeCallbacks(policyRetry)
+            worker.postDelayed(policyRetry, 5000L)
+            null
+        }
+    }
+
+    private val policyRetry = Runnable { scheduleApply(0L) }
 
     private val routeListener = AudioManager.OnDevicesForAttributesChangedListener { _, _ ->
         dlog(TAG, "onDevicesForAttributesChanged")
@@ -268,6 +329,8 @@ internal class MiSoundController private constructor(
                 SETTING_KEY_DOLBY_VOLUME_LEVELER_AMOUNT,
                 SETTING_KEY_DOLBY_VIRTUAL_BASS,
                 SETTING_KEY_DOLBY_SURROUND_VIRTUALIZER,
+                AUTO_SCENE_KEY,
+                SPATIAL_KEY,
                 VolumeEqProfiles.ENABLED,
                 *VolumeEqProfiles.observedKeys().toTypedArray(),
                 SETTING_KEY_EQ_ENABLED,
@@ -306,6 +369,14 @@ internal class MiSoundController private constructor(
         } catch (t: Throwable) {
             Log.w(TAG, "addOnDevicesForAttributesChangedListener failed", t)
         }
+        if (boseEnabled) {
+            try {
+                spatializer.addOnSpatializerStateChangedListener(executor, spatialListener)
+                spatialListenerRegistered = true
+            } catch (error: RuntimeException) {
+                Log.w(TAG, "Spatializer listener unavailable", error)
+            }
+        }
         audioManager.registerAudioDeviceCallback(audioDeviceCallback, worker)
         audioManager.registerAudioPlaybackCallback(playbackCallback, worker)
         val filter = IntentFilter().apply {
@@ -327,6 +398,41 @@ internal class MiSoundController private constructor(
         nextRetryUptime = 0L
     }
 
+    // Only myron opts into the AudioFlinger engine policy.
+    private val managedEngine = android.os.Build.DEVICE == "myron"
+    private var viperEffect: ManagedViperEffect? = null
+
+    private fun setEnginePolicy(mode: Int) {
+        if (!managedEngine) return
+        val value = mode.toString()
+        if (SystemProperties.get(ENGINE_PROPERTY) != value) {
+            SystemProperties.set(ENGINE_PROPERTY, value)
+        }
+    }
+
+    private fun releaseViper() {
+        val effect = viperEffect ?: return
+        runCatching { if (effect.hasControl()) effect.setEnabled(false) }
+        runCatching { effect.release() }
+        viperEffect = null
+    }
+
+    private fun enableViper() {
+        if (!managedEngine) return
+        val effect = viperEffect ?: ManagedViperEffect().also { viperEffect = it }
+        if (!effect.hasControl()) {
+            // The ViPER app may own the same global effect.
+            if (!effect.enabled) throw ControlLostException("ViPER global effect has no control")
+            return
+        }
+        // Route and volume callbacks can reapply the same configuration.
+        if (!effect.enabled) {
+            check(effect.setEnabled(true) == android.media.audiofx.AudioEffect.SUCCESS) {
+                "Could not enable ViPER global effect"
+            }
+        }
+    }
+
     private fun applyStateOnWorker() {
         if (!serverAvailable) return
         if (SystemClock.uptimeMillis() < nextRetryUptime) {
@@ -336,6 +442,21 @@ internal class MiSoundController private constructor(
 
         val enabled = readEnabled()
         val config = readAudioConfig()
+        val speakerRoute = !boseEnabled || config.engine == ENGINE_VIPER_ONLY || isSpeakerRoute()
+
+        // Release our global ViPER handle before changing to an exclusive mode.
+        if (!enabled || (config.engine != ENGINE_DOLBY_VIPER && config.engine != ENGINE_VIPER_ONLY) ||
+            !speakerRoute) {
+            releaseViper()
+        }
+        try {
+            setEnginePolicy(if (enabled && speakerRoute) config.engine else ENGINE_OFF)
+        } catch (error: RuntimeException) {
+            Log.e(TAG, "Cannot set audio engine policy", error)
+            suspendAll(clearActiveEffect = boseEnabled)
+            scheduleApply(5000L)
+            return
+        }
 
         if (!enabled) {
             dlog(TAG, "master switch off, suspending effects")
@@ -344,7 +465,7 @@ internal class MiSoundController private constructor(
             return
         }
 
-        if (boseEnabled && !isSpeakerRoute()) {
+        if (!speakerRoute) {
             dlog(TAG, "media routed away from built-in speakers, suspending Bose effects")
             suspendAll(clearActiveEffect = true)
             resetRetry()
@@ -352,14 +473,28 @@ internal class MiSoundController private constructor(
         }
 
         try {
+            if (config.engine == ENGINE_VIPER_ONLY) {
+                suspendAll(clearActiveEffect = boseEnabled)
+                enableViper()
+                resetRetry()
+                return
+            }
             val volume = if (boseEnabled) speakerVolume() else 0
-            if (config.engine == ENGINE_BOSE_CLASSIC) {
-                if (applyDolbyClassic(config, volume)) {
+            if (config.engine == ENGINE_BOSE_CLASSIC || config.engine == ENGINE_DOLBY_VIPER) {
+                val scene = automaticScene(config)
+                if (applyDolbyClassic(config, volume, scene)) {
+                    if (config.engine == ENGINE_DOLBY_VIPER) enableViper()
+                    updateSpatial(boseEnabled && readInt(SPATIAL_KEY, 0) == 1)
                     resetRetry()
                     return
                 }
+                if (config.engine == ENGINE_DOLBY_VIPER) {
+                    throw IllegalStateException("DolbyAudioEffect unavailable for combined mode")
+                }
                 Log.w(TAG, "DolbyAudioEffect unavailable, falling back to MiSound")
             }
+            policy.close()
+            updateSpatial(false)
             applyMiSoundBalanced(config, volume)
             resetRetry()
         } catch (e: ControlLostException) {
@@ -454,6 +589,7 @@ internal class MiSoundController private constructor(
         dlog(TAG, "control changed for ${effect.javaClass.simpleName}: owned=$controlOwned")
         if (controlOwned) {
             nativeParamWrites.clear()
+            failedNativeParamWrites.clear()
             resetRetry()
             scheduleApply(0L)
         }
@@ -482,7 +618,27 @@ internal class MiSoundController private constructor(
         scheduleApply()
     }
 
-    private fun applyDolbyClassic(config: AudioConfig, volume: Int): Boolean {
+    // On myron LunarisDolby owns the DAP effect. AudioFlinger enforces the
+    // engine selection without broadcasting legacy vendor parameters.
+    private fun applyLunarisDolby(): Boolean {
+        // Only stop a MiSound instance we already own. Creating one here
+        // initializes its HAL context even when Dolby is the selected engine.
+        val miSound = miSoundEffect
+        if (miSound != null) {
+            if (!miSound.hasControl()) throw ControlLostException("MiSoundAudioEffect does not own control")
+            if (expectedMiSoundEnabled != false) disableMiSoundHandle(miSound)
+            miSound.setControlStatusListener(null)
+            miSound.setEnableStatusListener(null)
+            miSound.release()
+            miSoundEffect = null
+            expectedMiSoundEnabled = null
+            invalidateMiSoundCaches()
+        }
+        return true
+    }
+
+    private fun applyDolbyClassic(config: AudioConfig, volume: Int, scene: Int?): Boolean {
+        if (managedEngine) return applyLunarisDolby()
         val dolby = ensureDolbyHandle() ?: return false
         val miSound = if (boseEnabled) ensureMiSoundHandle() else miSoundEffect
 
@@ -513,7 +669,15 @@ internal class MiSoundController private constructor(
 
         val profile: Int
         val tuning: String?
-        if (boseEnabled) {
+        if (boseEnabled && scene != null) {
+            profile = scene
+            tuning = if (scene == 2) "speaker_loudness" else volumeTuningDevice(volume)
+            setAudioParams(
+                "activeEffect=dolby",
+                if (scene == 2) "speaker_effect_type=game" else "speaker_effect_type=music",
+                if (scene == 2) "super_effect_type=3" else "super_effect_type=0",
+            )
+        } else if (boseEnabled) {
             when (config.mode) {
                 1 -> {
                     profile = DolbyAudioEffect.PROFILE_BASS
@@ -544,7 +708,7 @@ internal class MiSoundController private constructor(
         if (profileChanged) {
             dolby.setProfile(profile)
             lastDolbyProfile = profile
-            if (profile == DolbyAudioEffect.PROFILE_BASS) {
+            if (scene == null && profile == DolbyAudioEffect.PROFILE_BASS) {
                 dolby.setBassEnhancerEnabled(profile, false)
             }
         }
@@ -740,6 +904,9 @@ internal class MiSoundController private constructor(
     }
 
     private fun suspendAll(clearActiveEffect: Boolean) {
+        updateSpatial(false)
+        policy.close()
+        worker.removeCallbacks(policyRetry)
         worker.removeCallbacks(subEqReapplyTask)
         dolbyEffect?.let { dolby ->
             if (expectedDolbyEnabled != false && runCatching { dolby.hasControl() }.getOrDefault(false)) {
@@ -772,6 +939,9 @@ internal class MiSoundController private constructor(
     }
 
     private fun releaseHandles() {
+        releaseViper()
+        updateSpatial(false)
+        policy.close()
         worker.removeCallbacks(subEqReapplyTask)
         dolbyEffect?.let { effect ->
             runCatching {
@@ -796,6 +966,7 @@ internal class MiSoundController private constructor(
         invalidateMiSoundCaches()
 
         nativeParamWrites.clear()
+        failedNativeParamWrites.clear()
     }
 
     private fun invalidateDolbyCaches() {
@@ -821,7 +992,9 @@ internal class MiSoundController private constructor(
         )
         return AudioConfig(
             engine = readInt(ENGINE_SETTING_KEY, DEFAULT_ENGINE)
-                .takeIf { it in ENGINE_BOSE_CLASSIC..ENGINE_BOSE_BALANCED } ?: DEFAULT_ENGINE,
+                .takeIf {
+                    it in ENGINE_BOSE_CLASSIC..(if (managedEngine) ENGINE_VIPER_ONLY else ENGINE_BOSE_BALANCED)
+                } ?: DEFAULT_ENGINE,
             mode = readInt(MODE_SETTING_KEY, DEFAULT_MODE)
                 .takeIf { it in 0..2 } ?: DEFAULT_MODE,
             surround3d = readToggle(SETTING_KEY_3D_SURROUND, DEFAULT_3D_SURROUND),
@@ -882,20 +1055,31 @@ internal class MiSoundController private constructor(
     }
 
     private fun setAudioParams(vararg params: String) {
+        // AudioSystem broadcasts these legacy keys to every HAL device,
+        // including USB and Bluetooth. Myron uses the engine property and
+        // effect APIs; the legacy parameters are only for other devices.
+        if (managedEngine) return
         for (p in params) {
             val eq = p.indexOf('=')
             if (eq > 0) {
                 val key = p.substring(0, eq)
                 val value = p.substring(eq + 1)
                 if (nativeParamWrites[key] == value) continue
+                val now = SystemClock.uptimeMillis()
+                val failure = failedNativeParamWrites[key]
+                if (failure != null && failure.first == value && now - failure.second < 5000L) continue
+                nativeParamWrites.remove(key)
                 try {
                     val status = AudioSystem.setParameters(p)
                     if (status == AudioSystem.AUDIO_STATUS_OK) {
                         nativeParamWrites[key] = value
+                        failedNativeParamWrites.remove(key)
                     } else {
+                        failedNativeParamWrites[key] = value to now
                         Log.w(TAG, "AudioSystem.setParameters($p) returned $status")
                     }
                 } catch (t: Throwable) {
+                    failedNativeParamWrites[key] = value to now
                     Log.w(TAG, "AudioSystem.setParameters($p) failed", t)
                 }
             }
@@ -903,6 +1087,8 @@ internal class MiSoundController private constructor(
     }
 
     companion object {
+        const val AUTO_SCENE_KEY = "misound_dolby_auto_scene"
+        const val SPATIAL_KEY = "misound_dolby_spatial"
         private const val TAG = "MiSoundController"
 
         @Volatile

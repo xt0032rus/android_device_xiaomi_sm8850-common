@@ -58,3 +58,8 @@ set_prop(sensors_torch_monitor_app, sensors_torch_prop)
 allow sensors_torch_monitor_app system_app_data_file:dir create_dir_perms;
 allow sensors_torch_monitor_app system_app_data_file:file create_file_perms;
 allow sensors_torch_monitor_app system_app_data_file:lnk_file create_file_perms;
+
+binder_call(parts_app, audioserver)
+
+set_prop(parts_app, xiaomi_audio_engine_prop)
+get_prop(audioserver, xiaomi_audio_engine_prop)

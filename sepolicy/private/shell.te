@@ -1,0 +1,2 @@
+# Allow adb diagnostics to read the selected audio engine.
+get_prop(shell, xiaomi_audio_engine_prop)

@@ -69,6 +69,19 @@
         android:key="cat_dolby_tuning"
         android:title="@string/misound_cat_dolby">
 
+        <SwitchPreferenceCompat
+            android:key="misound_dolby_spatial"
+            android:persistent="false"
+            android:title="@string/dolby_spatial_title"
+            android:summary="@string/dolby_spatial_summary" />
+
+        <SwitchPreferenceCompat
+            android:key="misound_dolby_auto_scene"
+            android:persistent="false"
+            android:title="@string/dolby_auto_scene_title"
+            android:summary="@string/dolby_auto_scene_summary" />
+
+
         <ListPreference
             android:key="misound_dolby_ieq"
             android:persistent="false"

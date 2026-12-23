@@ -39,6 +39,8 @@
     <string name="misound_engine_title">Звуковой движок</string>
     <string name="misound_engine_classic">Bose Classic (Dolby 2.1)</string>
     <string name="misound_engine_balanced">Bose Balanced (MiSound)</string>
+    <string name="misound_engine_dolby_viper">Dolby 2.1 + ViPER</string>
+    <string name="misound_engine_viper" translatable="false">ViPER</string>
     <string name="misound_mode_off">По умолчанию</string>
     <string name="misound_mode_intelligent">Усиление басов</string>
     <string name="misound_mode_standard">Чёткий голос</string>
@@ -133,4 +135,8 @@
     <string name="eq_volume_medium">Средняя (34–66%)</string>
     <string name="eq_volume_high">Высокая (67–100%)</string>
     <string name="eq_volume_reset">Сбросить к основному</string>
+    <string name="dolby_auto_scene_title">Автоматические аудиосцены</string>
+    <string name="dolby_auto_scene_summary">Выбирать профиль Dolby по приложению. При включении заменяет ручной режим.</string>
+    <string name="dolby_spatial_title">Объёмный звук</string>
+    <string name="dolby_spatial_summary">Включать Spatializer для встроенных динамиков при работе Dolby, если поддерживается</string>
 </resources>

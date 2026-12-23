@@ -1,1 +1,3 @@
 viper.control u:object_r:viper_control_service:s0
+
+xiaomi.bose.audio_policy u:object_r:audioserver_service:s0

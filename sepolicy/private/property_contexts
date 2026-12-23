@@ -27,3 +27,5 @@ ro.fota.oem u:object_r:exported_system_prop:s0 exact string
 ro.product.marketname u:object_r:build_prop:s0 exact string
 system_ext.novatek.dualdpu.state u:object_r:novatek_dualdpu_prop:s0 exact string
 system_ext.sensors.torch u:object_r:sensors_torch_prop:s0 exact string
+persist.sys.xiaomi.audio_engine u:object_r:xiaomi_audio_engine_prop:s0 exact int
+audio.apmisound.dump.switch u:object_r:audio_config_prop:s0 exact bool
