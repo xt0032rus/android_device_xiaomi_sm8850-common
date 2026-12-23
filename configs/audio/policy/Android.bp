@@ -1,0 +1,38 @@
+// Copyright (C) 2026 The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+
+cc_library_shared {
+    name: "libaudiopolicymanagercustom",
+    defaults: ["latest_android_media_audio_common_types_cpp_shared"],
+    srcs: [
+        "BosePolicyManager.cpp",
+        "BosePolicyState.cpp",
+    ],
+    shared_libs: [
+        "libaudiopolicymanagerdefault",
+        "libaudiopolicycomponents",
+        "libaudiopolicy",
+        "libaudiofoundation",
+        "libaudiobase",
+        "libbinder",
+        "libcutils",
+        "liblog",
+        "libutils",
+        "libmedia_helper",
+        "libjsoncpp",
+        "libtinyxml2",
+        "libaudioclient_aidl_conversion",
+        "audioclient-types-aidl-cpp",
+        "audiopolicy-aidl-cpp",
+        "framework-permission-aidl-cpp",
+    ],
+    header_libs: [
+        "libaudiopolicycommon",
+        "libaudiopolicyengine_interface_headers",
+        "libaudiopolicymanager_interface_headers",
+    ],
+    cflags: ["-Wall", "-Wextra", "-Werror"],
+    // Service-manager-held Binder objects can outlive the policy instance. Keep their code
+    // mapped if APS destroys the manager and dlcloses its custom module during shutdown.
+    ldflags: ["-Wl,-z,nodelete"],
+}
