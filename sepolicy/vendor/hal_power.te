@@ -9,3 +9,5 @@ allow hal_power_default vendor_sysfs_kgsl:file { getattr open write };
 allow hal_power_default sysfs_devices_system_cpu:file rw_file_perms;
 allow hal_power_default vendor_sysfs_msm_perf:file rw_file_perms;
 allow hal_power_default vendor_sysfs_ufs_clkscale:file { getattr open write };
+allow hal_power_default vendor_sysfs_scsi_host:file { getattr open write };
+hal_client_domain(hal_power_default, hal_thermal)
