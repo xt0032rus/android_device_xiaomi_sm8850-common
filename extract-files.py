@@ -163,6 +163,8 @@ blob_fixups: blob_fixups_user_type = {
     'system_ext/lib64/libwfdservice.so': blob_fixup()
         .add_needed('libaudiobase.so')
         .replace_needed('android.media.audio.common.types-V4-cpp.so', 'android.media.audio.common.types-V5-cpp.so'),
+    'vendor/etc/wifi/peach_v2/WCNSS_qcom_cfg.ini': blob_fixup()
+        .regex_replace('gEnableEdcaParams=1', 'gEnableEdcaParams=0'),
 }  # fmt: skip
 
 module = ExtractUtilsModule(
