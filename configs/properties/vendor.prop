@@ -66,7 +66,7 @@ vendor.qc2audio.per_frame.flac.dec.enabled=true
 vendor.qc2audio.suspend.enabled=true
 
 # Bluetooth
-bluetooth.core.le_audio.codec_extension_aidl.enabled=false
+bluetooth.core.le_audio.codec_extension_aidl.enabled=true
 bluetooth.device.class_of_device=90,2,12
 bluetooth.profile.asha.central.enabled=true
 bluetooth.profile.bap.broadcast.assist.enabled=true
